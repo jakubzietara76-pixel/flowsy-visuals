@@ -1,6 +1,7 @@
 package dev.flowsy.visuals;
 
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
+import net.minecraft.block.enums.CameraSubmersionType;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
@@ -151,6 +152,10 @@ public final class WorldFx {
         VertexConsumerProvider.Immediate buffers = client.getBufferBuilders().getEntityVertexConsumers();
         VertexConsumer out = buffers.getBuffer(RenderLayer.getDebugQuads());
 
+        if (c.storm && context.camera().getSubmersionType() == CameraSubmersionType.NONE) {
+            Scenery.storm(m, out, c, client.options.getClampedViewDistance(), now);
+        }
+        if (c.blockOverlay) Scenery.block(m, out, c, cam);
         renderCircles(m, out, cam, now);
         renderStars(context, m, out, cam, now);
         renderMeteors(context, m, out, cam, now);

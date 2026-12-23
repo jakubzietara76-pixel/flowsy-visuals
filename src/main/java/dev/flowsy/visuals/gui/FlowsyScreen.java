@@ -24,7 +24,7 @@ import java.util.function.Supplier;
 public final class FlowsyScreen extends Screen {
     private static final Identifier LOGO = Identifier.of("flowsyvisuals", "icon.png");
     public static final String[] TABS = {"PvP", "Podświetlenie", "Krytyki", "Target", "Świat",
-            "Kosmetyki", "Przedmioty", "Animacje", "Ustawienia"};
+            "Kosmetyki", "Przedmioty", "Animacje", "Ustawienia", "Blok", "Widgety"};
     private static final int ROW = 25, SIDE = 112, HEAD = 40;
     private static int tab;
 
@@ -168,6 +168,14 @@ public final class FlowsyScreen extends Screen {
                 hue("Kolor mgły", () -> c.fogHue, v -> c.fogHue = v);
                 slider("Nasycenie mgły", 0f, 1f, () -> c.fogSat, v -> c.fogSat = v);
                 slider("Jasność mgły", 0f, 1f, () -> c.fogVal, v -> c.fogVal = v);
+                toggle("Gęsta mgła", () -> c.mist, v -> c.mist = v);
+                slider("Widoczność we mgle", 0.2f, 1f, () -> c.mistDistance, v -> c.mistDistance = v);
+                toggle("Burzowe niebo", () -> c.storm, v -> c.storm = v);
+                hue("Kolor burzy", () -> c.stormHue, v -> c.stormHue = v);
+                slider("Krycie chmur", 0.2f, 1f, () -> c.stormAlpha, v -> c.stormAlpha = v);
+                slider("Prędkość chmur", 0f, 2.5f, () -> c.stormSpeed, v -> c.stormSpeed = v);
+                toggle("Zmienne kolory", () -> c.colorCycle, v -> c.colorCycle = v);
+                slider("Tempo zmian", 0.01f, 0.5f, () -> c.cycleSpeed, v -> c.cycleSpeed = v);
             }
             case 5 -> {
                 toggle("Jump circles", () -> c.jumpCircles, v -> c.jumpCircles = v);
@@ -184,6 +192,11 @@ public final class FlowsyScreen extends Screen {
             }
             case 6 -> {
                 cycle("Tekstury", Packs.NAMES, Packs::current, Packs::select);
+                toggle("Świecący przedmiot", () -> c.itemGlow, v -> c.itemGlow = v);
+                hue("Kolor poświaty", () -> c.itemHue, v -> c.itemHue = v);
+                slider("Siła poświaty", 0f, 1f, () -> c.itemGlowStrength, v -> c.itemGlowStrength = v);
+                slider("Krycie przedmiotu", 0.15f, 1f, () -> c.itemAlpha, v -> c.itemAlpha = v);
+                toggle("Tęczowa poświata", () -> c.itemRainbow, v -> c.itemRainbow = v);
                 toggle("Własne ułożenie", () -> c.itemTransform, v -> c.itemTransform = v);
                 toggle("Tylko miecze", () -> c.swordsOnly, v -> c.swordsOnly = v);
                 slider("Skala", 0.4f, 1.6f, () -> c.itemScale, v -> c.itemScale = v);
@@ -199,6 +212,26 @@ public final class FlowsyScreen extends Screen {
                 slider("Czas machnięcia", 0.7f, 2f, () -> c.swingSlowdown, v -> c.swingSlowdown = v);
                 toggle("Kołysanie w dłoni", () -> c.holdSway, v -> c.holdSway = v);
                 toggle("Płynne używanie", () -> c.smoothUse, v -> c.smoothUse = v);
+            }
+            case 9 -> {
+                toggle("Podświetlaj blok", () -> c.blockOverlay, v -> c.blockOverlay = v);
+                hue("Kolor", () -> c.blockHue, v -> c.blockHue = v);
+                slider("Krycie wypełnienia", 0f, 0.8f, () -> c.blockAlpha, v -> c.blockAlpha = v);
+                slider("Grubość krawędzi", 0.002f, 0.03f, () -> c.blockLine, v -> c.blockLine = v);
+                toggle("Płynne przesuwanie", () -> c.blockSmooth, v -> c.blockSmooth = v);
+                toggle("Tęczowy kolor", () -> c.blockRainbow, v -> c.blockRainbow = v);
+            }
+            case 10 -> {
+                rows.add(new Button("Przesuń widgety", () -> client.setScreen(new HudEditScreen())));
+                toggle("Pasek górny", () -> c.wBar, v -> c.wBar = v);
+                toggle("Ekwipunek", () -> c.wInventory, v -> c.wInventory = v);
+                toggle("Zbroja i ręce", () -> c.wArmor, v -> c.wArmor = v);
+                toggle("Mikstury", () -> c.wPotions, v -> c.wPotions = v);
+                toggle("Cel (życie)", () -> c.wTarget, v -> c.wTarget = v);
+                toggle("Pozycja i ping", () -> c.wInfo, v -> c.wInfo = v);
+                toggle("Klawisze i CPS", () -> c.wKeystrokes, v -> c.wKeystrokes = v);
+                toggle("Skróty", () -> c.wHotkeys, v -> c.wHotkeys = v);
+                slider("Krycie tła", 0.1f, 0.9f, () -> c.widgetAlpha, v -> c.widgetAlpha = v);
             }
             default -> {
                 toggle("Animacje menu", () -> c.menuAnimations, v -> c.menuAnimations = v);
@@ -310,7 +343,7 @@ public final class FlowsyScreen extends Screen {
                 } else {
                     Glass.fill(ctx, bx, ry + 9, bw, 4, 2, 0x90404662, 0x90404662);
                     Glass.fill(ctx, bx, ry + 9, Math.max(4, f * bw), 4, 2, accent, accent);
-                    String value = s.max > 2.5f ? String.valueOf(Math.round(s.get.get()))
+                    String value = s.max < 0.1f ? String.format(Locale.ROOT, "%.3f", s.get.get()) : s.max > 2.5f ? String.valueOf(Math.round(s.get.get()))
                             : String.format(Locale.ROOT, "%.2f", s.get.get());
                     Ui.draw(ctx, value, bx - Ui.width(value) - 8, ry + 6, 0xFFB7BDD4);
                 }

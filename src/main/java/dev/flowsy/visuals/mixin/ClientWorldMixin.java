@@ -16,7 +16,7 @@ public abstract class ClientWorldMixin {
     private void flowsy$sky(Vec3d cameraPos, float tickDelta, CallbackInfoReturnable<Integer> cir) {
         Config c = Config.get();
         if (c.enabled && c.customSky) {
-            cir.setReturnValue(0xFF000000 | Effects.color(c.skyHue, c.skySat, c.skyVal));
+            cir.setReturnValue(0xFF000000 | Effects.color(Effects.cycled(c.skyHue, c.colorCycle), c.skySat, c.skyVal));
         }
     }
 }

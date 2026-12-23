@@ -2,29 +2,104 @@ package dev.flowsy.visuals;
 
 import dev.flowsy.visuals.gui.FlowsyScreen;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.util.ScreenshotRecorder;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.passive.PigEntity;
+import net.minecraft.resource.DataConfiguration;
+import net.minecraft.server.integrated.IntegratedServer;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.GameMode;
+import net.minecraft.world.GameRules;
+import net.minecraft.world.gen.GeneratorOptions;
+import net.minecraft.world.gen.WorldPresets;
+import net.minecraft.world.level.LevelInfo;
 import org.spongepowered.asm.mixin.MixinEnvironment;
 
-/** Test uruchamiany tylko na GitHubie: sprawdza mixiny i otwiera każdą zakładkę menu. */
+/** Test tylko na GitHubie: sprawdza mixiny, menu, tworzy świat i robi zrzuty ekranu. */
 final class SmokeTest {
-    private static int ticks;
+    private static int ticks, inWorld;
 
     static void register() {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.getOverlay() != null) return; // czekamy na załadowanie zasobów
-            ticks++;
-            if (ticks == 5) {
-                MixinEnvironment.getCurrentEnvironment().audit(); // ładuje wszystkie klasy z mixinami
-                client.setScreen(new FlowsyScreen());
+            client.options.pauseOnLostFocus = false;
+            if (client.world == null) menu(client);
+            else world(client);
+        });
+    }
+
+    private static void menu(MinecraftClient client) {
+        ticks++;
+        if (ticks == 5) {
+            MixinEnvironment.getCurrentEnvironment().audit(); // ładuje wszystkie klasy z mixinami
+            client.setScreen(new FlowsyScreen());
+        }
+        int step = ticks - 10;
+        if (step >= 0 && step % 5 == 0 && step / 5 < FlowsyScreen.TABS.length
+                && client.currentScreen instanceof FlowsyScreen screen) {
+            screen.select(step / 5);
+        }
+        int end = FlowsyScreen.TABS.length * 5 + 10;
+        if (step == end && client.currentScreen instanceof FlowsyScreen screen) screen.select(1);
+        if (step == end + 20) shot(client, "menu");
+        if (step == end + 30) {
+            client.options.getViewDistance().setValue(4);
+            client.createIntegratedServerLoader().createAndStart("smoke",
+                    new LevelInfo("smoke", GameMode.SURVIVAL, false, Difficulty.EASY, true,
+                            new GameRules(DataConfiguration.SAFE_MODE.enabledFeatures()), DataConfiguration.SAFE_MODE),
+                    new GeneratorOptions(1L, false, false), WorldPresets::createDemoOptions, null);
+        }
+    }
+
+    private static void world(MinecraftClient client) {
+        IntegratedServer server = client.getServer();
+        if (client.player == null || server == null) return;
+        inWorld++;
+        Config c = Config.get();
+        if (inWorld == 60) {
+            c.storm = c.itemGlow = c.wKeystrokes = c.wHotkeys = c.chinaHat = true;
+            client.setScreen(null);
+            run(server, "time set noon", "gamemode survival @a", "tp @a ~ 120 ~ 0 25",
+                    "execute at @p run fill ~-8 119 ~-8 ~8 119 ~10 grass_block",
+                    "execute at @p run fill ~-8 120 ~-8 ~8 128 ~10 air",
+                    "execute at @p run setblock ~1 120 ~2 gold_block",
+                    "execute at @p run summon pig ~-1 120 ~3 {NoAI:1b}",
+                    "item replace entity @a weapon.mainhand with diamond_sword",
+                    "item replace entity @a armor.head with diamond_helmet",
+                    "give @a golden_apple 8", "effect give @a speed 100 1");
+        }
+        if (inWorld == 100) {
+            client.player.setYaw(-20f);
+            client.player.setPitch(32f);
+        }
+        if (inWorld == 180) shot(client, "hud");
+        if (inWorld == 190) {
+            client.player.setYaw(10f);
+            client.player.setPitch(8f);
+        }
+        if (inWorld >= 210 && inWorld <= 214) {
+            for (var e : client.world.getEntities()) {
+                if (inWorld == 210 && e instanceof PigEntity) WorldFx.crit((LivingEntity) e);
             }
-            int step = ticks - 10;
-            if (step >= 0 && step % 5 == 0 && step / 5 < FlowsyScreen.TABS.length
-                    && client.currentScreen instanceof FlowsyScreen screen) {
-                screen.select(step / 5);
+        }
+        if (inWorld == 216) shot(client, "fx");
+        if (inWorld == 260) {
+            System.out.println("FLOWSY_SMOKE_OK");
+            client.scheduleStop();
+        }
+    }
+
+    private static void run(IntegratedServer server, String... commands) {
+        server.execute(() -> {
+            for (String command : commands) {
+                server.getCommandManager().executeWithPrefix(server.getCommandSource(), command);
             }
-            if (step == FlowsyScreen.TABS.length * 5 + 5) {
-                if (client.currentScreen instanceof FlowsyScreen) System.out.println("FLOWSY_SMOKE_OK");
-                client.scheduleStop();
-            }
+        });
+    }
+
+    private static void shot(MinecraftClient client, String name) {
+        ScreenshotRecorder.saveScreenshot(client.runDirectory, name + ".png", client.getFramebuffer(), text -> {
         });
     }
 }

@@ -61,6 +61,42 @@ public final class Config {
     public float fogSat = 0.5f;
     public float fogVal = 0.85f;
 
+    public boolean colorCycle = false;
+    public float cycleSpeed = 0.05f;
+    public boolean storm = false;
+    public float stormHue = 0.62f;
+    public float stormAlpha = 0.85f;
+    public float stormSpeed = 1.0f;
+    public boolean mist = false;
+    public float mistDistance = 0.6f;
+
+    // Blok
+    public boolean blockOverlay = true;
+    public float blockHue = 0.55f;
+    public float blockAlpha = 0.25f;
+    public float blockLine = 0.008f;
+    public boolean blockRainbow = false;
+    public boolean blockSmooth = true;
+
+    // Świecący przedmiot
+    public boolean itemGlow = false;
+    public float itemHue = 0.62f;
+    public float itemAlpha = 0.65f;
+    public float itemGlowStrength = 0.7f;
+    public boolean itemRainbow = false;
+
+    // Widgety
+    public boolean wBar = true;
+    public boolean wHotkeys = false;
+    public boolean wPotions = true;
+    public boolean wInventory = true;
+    public boolean wArmor = true;
+    public boolean wInfo = true;
+    public boolean wKeystrokes = false;
+    public boolean wTarget = true;
+    public float widgetAlpha = 0.55f;
+    public java.util.Map<String, float[]> positions = new java.util.HashMap<>();
+
     // Kosmetyki
     public boolean jumpCircles = true;
     public boolean jumpCirclesOthers = false;

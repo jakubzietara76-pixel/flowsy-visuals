@@ -125,6 +125,13 @@ public final class Effects {
         return p >= 1f ? 0f : 1f - p * p;
     }
 
+    /** Barwa płynnie zmieniająca się w czasie, gdy cycle = true. */
+    public static float cycled(float hue, boolean cycle) {
+        if (!cycle) return hue;
+        double turns = System.currentTimeMillis() / 1000.0 * Config.get().cycleSpeed;
+        return (float) ((hue + turns) % 1.0);
+    }
+
     public static int rgb(float hue) {
         return color(hue, 0.75f, 1f);
     }

@@ -5,10 +5,10 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.util.math.MatrixStack;
 
 /** Gładkie zaokrąglone kształty w stylu "liquid glass", rysowane w prawdziwych pikselach. */
-final class Glass {
+public final class Glass {
 
     /** Zaokrąglony prostokąt z pionowym gradientem. */
-    static void fill(DrawContext ctx, float x, float y, float w, float h, float radius, int top, int bottom) {
+    public static void fill(DrawContext ctx, float x, float y, float w, float h, float radius, int top, int bottom) {
         float s = (float) MinecraftClient.getInstance().getWindow().getScaleFactor();
         int px = Math.round(x * s), py = Math.round(y * s), pw = Math.round(w * s), ph = Math.round(h * s);
         if (pw <= 0 || ph <= 0) return;
@@ -39,7 +39,7 @@ final class Glass {
     }
 
     /** Cienka świetlista ramka: jaśniejsza u góry. */
-    static void rim(DrawContext ctx, float x, float y, float w, float h, float radius, int top, int bottom) {
+    public static void rim(DrawContext ctx, float x, float y, float w, float h, float radius, int top, int bottom) {
         float s = (float) MinecraftClient.getInstance().getWindow().getScaleFactor();
         int px = Math.round(x * s), py = Math.round(y * s), pw = Math.round(w * s), ph = Math.round(h * s);
         if (pw <= 2 || ph <= 2) return;
@@ -66,7 +66,7 @@ final class Glass {
     }
 
     /** Szklana płytka: przyciemnienie, barwa, połysk i ramka. */
-    static void panel(DrawContext ctx, float x, float y, float w, float h, float radius, int tint, float hover) {
+    public static void panel(DrawContext ctx, float x, float y, float w, float h, float radius, int tint, float hover) {
         fill(ctx, x, y + 1.5f, w, h, radius, 0x22000000, 0x38000000); // cień
         fill(ctx, x, y, w, h, radius, tint, alpha(tint, 0.75f));
         fill(ctx, x + 1, y + 0.5f, w - 2, h * 0.45f, Math.max(1, radius - 1),

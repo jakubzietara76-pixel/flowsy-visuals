@@ -30,6 +30,14 @@ jobs:
             exit 1
           }
           grep -iE "flowsyvisuals.*(font|texture|missing)|Unable to load font" smoke.log | head -5 | sed 's/^/::warning::/' || true
+      - name: Publish screenshots as notes
+        if: always()
+        run: |
+          for f in run/screenshots/*.png; do
+            [ -f "$f" ] || continue
+            convert "$f" -resize 800x -quality 60 shot.jpg
+            echo "::notice title=$(basename "$f" .png)::$(base64 -w0 shot.jpg)"
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: flowsy-visuals
