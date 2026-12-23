@@ -23,29 +23,58 @@ public final class Config {
     public boolean killEffect = true;
     public boolean killBanner = true;
     public boolean killSound = true;
-
-    // Hit effects
     public boolean hitMarker = true;
     public boolean strongPulse = true;
     public boolean itemKick = true;
-    public float hitHue = 0.52f;
     public float hitIntensity = 1.0f;
 
-    // Critical effects
+    // Podświetlenie
+    public boolean highlight = true;
+    public boolean highlightFill = true;
+    public boolean highlightOutline = true;
+    public float hitHue = 0.86f;
+    public float highlightStrength = 0.85f;
+    public float highlightTime = 0.45f;
+
+    // Krytyki
     public boolean critEffects = true;
-    public boolean critParticles = true;
     public boolean critText = true;
     public int critStyle = 0;
-    public float critHue = 0.12f;
+    public float critHue = 0.13f;
+    public float critAmount = 1.0f;
+    public float critSize = 1.0f;
 
-    // Particles
-    public boolean hitParticles = true;
-    public int particleType = 0;
-    public float particleHue = 0.76f;
-    public float particleAmount = 1.0f;
-    public float particleSize = 1.0f;
+    // Kwadrat na celu
+    public boolean target = true;
+    public float targetHue = 0.86f;
+    public float targetSize = 0.55f;
+    public float targetSpeed = 120f;
+    public float targetRange = 8f;
 
-    // Item visuals
+    // Świat
+    public boolean customSky = false;
+    public float skyHue = 0.72f;
+    public float skySat = 0.7f;
+    public float skyVal = 0.8f;
+    public boolean customFog = false;
+    public float fogHue = 0.83f;
+    public float fogSat = 0.5f;
+    public float fogVal = 0.85f;
+
+    // Kosmetyki
+    public boolean jumpCircles = true;
+    public boolean jumpCirclesOthers = false;
+    public float circleHue = 0.55f;
+    public float circleSize = 1.2f;
+    public float circleTime = 0.8f;
+    public boolean chinaHat = false;
+    public boolean chinaHatOthers = false;
+    public float hatHue = 0.86f;
+    public float hatRadius = 0.6f;
+    public float hatHeight = 0.3f;
+    public float hatAlpha = 0.6f;
+
+    // Przedmioty
     public boolean itemTransform = false;
     public boolean swordsOnly = true;
     public float itemScale = 1.0f;
@@ -54,7 +83,7 @@ public final class Config {
     public float itemZ = 0f;
     public float itemTilt = 0f;
 
-    // Animations
+    // Animacje
     public boolean swingAnim = true;
     public int swingStyle = 0;
     public float swingStrength = 1.0f;
@@ -62,10 +91,10 @@ public final class Config {
     public boolean holdSway = false;
     public boolean smoothUse = true;
 
-    // Settings
+    // Ustawienia
     public boolean menuAnimations = true;
+    public boolean menuBlur = true;
     public float uiHue = 0.72f;
-    public int particleLimit = 150;
 
     public static Config get() {
         return instance;

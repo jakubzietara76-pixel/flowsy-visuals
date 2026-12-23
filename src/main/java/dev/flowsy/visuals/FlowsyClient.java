@@ -5,6 +5,7 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
@@ -31,8 +32,12 @@ public final class FlowsyClient implements ClientModInitializer {
                 if (client.currentScreen == null) client.setScreen(new FlowsyScreen());
             }
             Effects.tick(client);
+            WorldFx.tick(client);
         });
 
         HudRenderCallback.EVENT.register(Hud::render);
+        WorldRenderEvents.AFTER_TRANSLUCENT.register(WorldFx::render);
+
+        if (System.getenv("FLOWSY_SMOKE") != null) SmokeTest.register();
     }
 }

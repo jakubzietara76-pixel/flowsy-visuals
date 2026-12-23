@@ -2,6 +2,15 @@
   "required": true,
   "package": "dev.flowsy.visuals.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["HeldItemRendererMixin", "LivingEntityMixin"],
-  "injectors": { "defaultRequire": 1 }
+  "client": [
+    "HeldItemRendererMixin",
+    "LivingEntityMixin",
+    "EntityMixin",
+    "LivingEntityRendererMixin",
+    "BackgroundRendererMixin",
+    "ClientWorldMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
 }

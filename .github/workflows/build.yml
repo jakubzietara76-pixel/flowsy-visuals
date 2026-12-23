@@ -12,7 +12,24 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.12.1'
-      - run: gradle build --stacktrace
+      - name: Build
+        run: |
+          set -o pipefail
+          gradle build --stacktrace 2>&1 | tee build.log || {
+            grep -E "error:|warning:.*(mixin|obfuscation|target)|symbol:|What went wrong" -A2 build.log | head -40 | awk '{printf "%s%%0A", $0}' | sed 's/^/::error::/'
+            exit 1
+          }
+      - name: Start the game once
+        env:
+          FLOWSY_SMOKE: '1'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri
+          timeout 600 xvfb-run -a -s "-screen 0 1280x720x24" gradle runClient --no-daemon 2>&1 | tee smoke.log || true
+          grep -q FLOWSY_SMOKE_OK smoke.log || {
+            grep -E "Exception|Caused by|Mixin|/ERROR|/FATAL|flowsy" smoke.log | head -30 | cut -c1-300 | awk '{printf "%s%%0A", $0}' | sed 's/^/::error::/'
+            exit 1
+          }
+          grep -iE "flowsyvisuals.*(font|texture|missing)|Unable to load font" smoke.log | head -5 | sed 's/^/::warning::/' || true
       - uses: actions/upload-artifact@v4
         with:
           name: flowsy-visuals

@@ -1,4 +1,4 @@
-# FLOWSY VISUALS 1.0.0
+# FLOWSY VISUALS 1.1.0
 
 Wizualny mod PvP dla Minecraft Java 1.21.4 (Fabric). Działa tylko po stronie klienta.
 
@@ -10,7 +10,7 @@ Wizualny mod PvP dla Minecraft Java 1.21.4 (Fabric). Działa tylko po stronie kl
    Sprawdź, czy wgrał się też ukryty folder `.github`. Jeśli nie: "Add file" -> "Create new file",
    nazwa `.github/workflows/build.yml`, i wklej zawartość tego pliku.
 3. Zakładka **Actions** -> workflow **build** -> po zielonym ptaszku pobierz artefakt `flowsy-visuals`.
-4. Właściwy mod to `flowsy-visuals-1.0.0.jar`.
+4. Właściwy mod to `flowsy-visuals-1.1.0.jar`.
 
 ## Budowanie na komputerze
 Potrzebne: JDK 21 i Gradle 8.12. W folderze projektu uruchom `gradle build`.
@@ -22,7 +22,7 @@ Plik `.jar` pojawi się w `build/libs/`.
 3. W grze otwórz menu klawiszem **prawy Shift** (można zmienić w Sterowaniu).
 
 ## Co sprawdzić po pierwszym uruchomieniu
-- menu i wszystkie siedem zakładek,
+- menu i wszystkie dziewięć zakładek,
 - trafienie, krytyk (cios w trakcie spadania) i zabicie moba,
 - animacje miecza oraz zmianę tekstur w zakładce Item Visuals.
 
@@ -34,7 +34,8 @@ Plik `.jar` pojawi się w `build/libs/`.
 - Przed grą na serwerze sprawdź jego regulamin dotyczący modów.
 
 ## Struktura
-- `Effects.java` - wykrywanie trafień i cząsteczki
+- `Effects.java` - wykrywanie trafień i podświetlenie
+- `WorldFx.java` - gwiazdy, meteory, kwadrat na celu, kręgi, china hat
 - `Hud.java` - efekty na ekranie
 - `ItemAnim.java` - animacje przedmiotów
 - `Packs.java` - tekstury

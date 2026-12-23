@@ -5,6 +5,7 @@ import dev.flowsy.visuals.Effects;
 import dev.flowsy.visuals.Hud;
 import dev.flowsy.visuals.ItemAnim;
 import dev.flowsy.visuals.Packs;
+import dev.flowsy.visuals.Ui;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.render.RenderLayer;
@@ -22,14 +23,15 @@ import java.util.function.Supplier;
 
 public final class FlowsyScreen extends Screen {
     private static final Identifier LOGO = Identifier.of("flowsyvisuals", "icon.png");
-    private static final String[] TABS = {"PvP", "Hit Effects", "Critical Effects", "Particles",
-            "Item Visuals", "Animations", "Settings"};
-    private static final int ROW = 24, SIDE = 112, HEAD = 40;
+    public static final String[] TABS = {"PvP", "Podświetlenie", "Krytyki", "Target", "Świat",
+            "Kosmetyki", "Przedmioty", "Animacje", "Ustawienia"};
+    private static final int ROW = 25, SIDE = 112, HEAD = 40;
     private static int tab;
 
     private final List<Row> rows = new ArrayList<>();
+    private final float[] tabHover = new float[TABS.length];
     private Slider dragging;
-    private float scroll, open, slide;
+    private float scroll, scrollShown, open, slide, marker = -1;
     private long lastFrame = System.currentTimeMillis();
     private int px, py, pw, ph;
 
@@ -41,6 +43,7 @@ public final class FlowsyScreen extends Screen {
 
     private abstract static class Row {
         final String label;
+        float hover;
 
         Row(String label) {
             this.label = label;
@@ -116,7 +119,7 @@ public final class FlowsyScreen extends Screen {
 
     private void build() {
         rows.clear();
-        scroll = 0;
+        scroll = scrollShown = 0;
         dragging = null;
         Config c = Config.get();
         switch (tab) {
@@ -124,33 +127,62 @@ public final class FlowsyScreen extends Screen {
                 toggle("Mod włączony", () -> c.enabled, v -> c.enabled = v);
                 toggle("Tylko gracze", () -> c.playersOnly, v -> c.playersOnly = v);
                 toggle("Dźwięk trafienia", () -> c.hitSound, v -> c.hitSound = v);
+                toggle("Znacznik trafienia", () -> c.hitMarker, v -> c.hitMarker = v);
+                toggle("Puls mocnego ciosu", () -> c.strongPulse, v -> c.strongPulse = v);
+                toggle("Odrzut broni", () -> c.itemKick, v -> c.itemKick = v);
+                slider("Intensywność", 0f, 2f, () -> c.hitIntensity, v -> c.hitIntensity = v);
                 toggle("Liczby obrażeń", () -> c.damageNumbers, v -> c.damageNumbers = v);
                 toggle("Efekt eliminacji", () -> c.killEffect, v -> c.killEffect = v);
                 toggle("Baner eliminacji", () -> c.killBanner, v -> c.killBanner = v);
                 toggle("Dźwięk eliminacji", () -> c.killSound, v -> c.killSound = v);
             }
             case 1 -> {
-                toggle("Znacznik trafienia", () -> c.hitMarker, v -> c.hitMarker = v);
-                toggle("Puls mocnego ciosu", () -> c.strongPulse, v -> c.strongPulse = v);
-                toggle("Odrzut broni", () -> c.itemKick, v -> c.itemKick = v);
+                toggle("Podświetlaj trafionych", () -> c.highlight, v -> c.highlight = v);
+                toggle("Kolorowa postać", () -> c.highlightFill, v -> c.highlightFill = v);
+                toggle("Świecący obrys", () -> c.highlightOutline, v -> c.highlightOutline = v);
                 hue("Kolor", () -> c.hitHue, v -> c.hitHue = v);
-                slider("Intensywność", 0f, 2f, () -> c.hitIntensity, v -> c.hitIntensity = v);
+                slider("Siła koloru", 0.1f, 1f, () -> c.highlightStrength, v -> c.highlightStrength = v);
+                slider("Czas (s)", 0.1f, 2f, () -> c.highlightTime, v -> c.highlightTime = v);
             }
             case 2 -> {
                 toggle("Efekty krytyka", () -> c.critEffects, v -> c.critEffects = v);
-                toggle("Cząsteczki krytyka", () -> c.critParticles, v -> c.critParticles = v);
-                toggle("Napis CRITICAL", () -> c.critText, v -> c.critText = v);
                 cycle("Styl", Effects.CRIT_NAMES, () -> c.critStyle, v -> c.critStyle = v);
                 hue("Kolor", () -> c.critHue, v -> c.critHue = v);
+                slider("Ilość", 0.2f, 3f, () -> c.critAmount, v -> c.critAmount = v);
+                slider("Rozmiar", 0.4f, 2.5f, () -> c.critSize, v -> c.critSize = v);
+                toggle("Napis CRITICAL", () -> c.critText, v -> c.critText = v);
             }
             case 3 -> {
-                toggle("Cząsteczki przy trafieniu", () -> c.hitParticles, v -> c.hitParticles = v);
-                cycle("Rodzaj", Effects.PARTICLE_NAMES, () -> c.particleType, v -> c.particleType = v);
-                hue("Kolor pyłu", () -> c.particleHue, v -> c.particleHue = v);
-                slider("Ilość", 0.1f, 3f, () -> c.particleAmount, v -> c.particleAmount = v);
-                slider("Rozmiar pyłu", 0.3f, 2.5f, () -> c.particleSize, v -> c.particleSize = v);
+                toggle("Kwadrat na celu", () -> c.target, v -> c.target = v);
+                hue("Kolor", () -> c.targetHue, v -> c.targetHue = v);
+                slider("Rozmiar", 0.2f, 1.5f, () -> c.targetSize, v -> c.targetSize = v);
+                slider("Obrót (°/s)", -720f, 720f, () -> c.targetSpeed, v -> c.targetSpeed = v);
+                slider("Zasięg (bloki)", 3f, 32f, () -> c.targetRange, v -> c.targetRange = v);
             }
             case 4 -> {
+                toggle("Własne niebo", () -> c.customSky, v -> c.customSky = v);
+                hue("Kolor nieba", () -> c.skyHue, v -> c.skyHue = v);
+                slider("Nasycenie nieba", 0f, 1f, () -> c.skySat, v -> c.skySat = v);
+                slider("Jasność nieba", 0f, 1f, () -> c.skyVal, v -> c.skyVal = v);
+                toggle("Własna mgła", () -> c.customFog, v -> c.customFog = v);
+                hue("Kolor mgły", () -> c.fogHue, v -> c.fogHue = v);
+                slider("Nasycenie mgły", 0f, 1f, () -> c.fogSat, v -> c.fogSat = v);
+                slider("Jasność mgły", 0f, 1f, () -> c.fogVal, v -> c.fogVal = v);
+            }
+            case 5 -> {
+                toggle("Jump circles", () -> c.jumpCircles, v -> c.jumpCircles = v);
+                toggle("Kręgi innych graczy", () -> c.jumpCirclesOthers, v -> c.jumpCirclesOthers = v);
+                hue("Kolor kręgów", () -> c.circleHue, v -> c.circleHue = v);
+                slider("Promień kręgu", 0.4f, 3f, () -> c.circleSize, v -> c.circleSize = v);
+                slider("Czas kręgu (s)", 0.3f, 2f, () -> c.circleTime, v -> c.circleTime = v);
+                toggle("China hat (widok F5)", () -> c.chinaHat, v -> c.chinaHat = v);
+                toggle("Kapelusze innych", () -> c.chinaHatOthers, v -> c.chinaHatOthers = v);
+                hue("Kolor kapelusza", () -> c.hatHue, v -> c.hatHue = v);
+                slider("Szerokość", 0.3f, 1.2f, () -> c.hatRadius, v -> c.hatRadius = v);
+                slider("Wysokość", 0.1f, 0.8f, () -> c.hatHeight, v -> c.hatHeight = v);
+                slider("Krycie", 0.1f, 1f, () -> c.hatAlpha, v -> c.hatAlpha = v);
+            }
+            case 6 -> {
                 cycle("Tekstury", Packs.NAMES, Packs::current, Packs::select);
                 toggle("Własne ułożenie", () -> c.itemTransform, v -> c.itemTransform = v);
                 toggle("Tylko miecze", () -> c.swordsOnly, v -> c.swordsOnly = v);
@@ -160,7 +192,7 @@ public final class FlowsyScreen extends Screen {
                 slider("Głębokość", -0.4f, 0.4f, () -> c.itemZ, v -> c.itemZ = v);
                 slider("Nachylenie", -45f, 45f, () -> c.itemTilt, v -> c.itemTilt = v);
             }
-            case 5 -> {
+            case 7 -> {
                 toggle("Animacja miecza", () -> c.swingAnim, v -> c.swingAnim = v);
                 cycle("Styl", ItemAnim.SWING_NAMES, () -> c.swingStyle, v -> c.swingStyle = v);
                 slider("Siła animacji", 0f, 2f, () -> c.swingStrength, v -> c.swingStrength = v);
@@ -170,9 +202,8 @@ public final class FlowsyScreen extends Screen {
             }
             default -> {
                 toggle("Animacje menu", () -> c.menuAnimations, v -> c.menuAnimations = v);
+                toggle("Rozmycie tła", () -> c.menuBlur, v -> c.menuBlur = v);
                 hue("Kolor menu", () -> c.uiHue, v -> c.uiHue = v);
-                slider("Limit cząsteczek/tick", 20f, 400f, () -> (float) c.particleLimit,
-                        v -> c.particleLimit = Math.round(v));
                 rows.add(new Button("Przywróć domyślne", () -> {
                     Config.reset();
                     build();
@@ -181,12 +212,18 @@ public final class FlowsyScreen extends Screen {
         }
     }
 
+    public void select(int index) {
+        tab = index;
+        slide = Config.get().menuAnimations ? 30 : 0;
+        build();
+    }
+
     // ---------- rysowanie ----------
 
     @Override
     protected void init() {
-        pw = Math.min(430, width - 16);
-        ph = Math.min(264, height - 16);
+        pw = Math.min(450, width - 12);
+        ph = Math.min(276, height - 12);
         px = (width - pw) / 2;
         py = (height - ph) / 2;
         build();
@@ -194,7 +231,8 @@ public final class FlowsyScreen extends Screen {
 
     @Override
     public void renderBackground(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        ctx.fill(0, 0, width, height, 0x99000000);
+        if (Config.get().menuBlur) super.renderBackground(ctx, mouseX, mouseY, delta);
+        else ctx.fill(0, 0, width, height, 0x66000000);
     }
 
     @Override
@@ -205,91 +243,121 @@ public final class FlowsyScreen extends Screen {
         lastFrame = now;
         float ease = c.menuAnimations ? 1f - (float) Math.exp(-14f * dt) : 1f;
         open += (1 - open) * ease;
-        slide += (0 - slide) * ease;
+        slide -= slide * ease;
+        scrollShown += (scroll - scrollShown) * ease;
 
         renderBackground(ctx, mouseX, mouseY, delta);
-        int accent = 0xFF000000 | Effects.rgb(c.uiHue);
+        int rgb = Effects.rgb(c.uiHue);
+        int accent = 0xFF000000 | rgb;
         int y = py + Math.round((1 - open) * 24);
 
-        round(ctx, px, y, pw, ph, 0xF20D0F17);
-        round(ctx, px, y, SIDE, ph, 0xFF121521);
-        ctx.fill(px + SIDE, y + HEAD - 1, px + pw - 1, y + HEAD, 0xFF23273A);
+        // barwne "krople" światła za szkłem
+        float t = (now % 60_000L) / 60_000f * 6.2832f;
+        blob(ctx, px + pw * 0.75f + (float) Math.sin(t * 3) * 30, y + 20, 70, Effects.rgb(c.uiHue));
+        blob(ctx, px + 40 + (float) Math.cos(t * 2) * 25, y + ph - 30, 60, Effects.rgb((c.uiHue + 0.2f) % 1f));
 
-        ctx.drawTexture(RenderLayer::getGuiTextured, LOGO, px + 8, y + 8, 0, 0, 24, 24, 24, 24);
-        ctx.drawTextWithShadow(textRenderer, "FLOWSY", px + 37, y + 11, 0xFFFFFFFF);
-        ctx.drawTextWithShadow(textRenderer, "VISUALS", px + 37, y + 22, accent);
-        ctx.drawTextWithShadow(textRenderer, TABS[tab], px + SIDE + 12, y + 16, 0xFFFFFFFF);
+        Glass.panel(ctx, px, y, pw, ph, 14, 0x8C11131F, 0f);
+        Glass.panel(ctx, px + 5, y + 5, SIDE - 8, ph - 10, 11, 0x40202640, 0f);
 
+        ctx.drawTexture(RenderLayer::getGuiTextured, LOGO, px + 11, y + 11, 0, 0, 22, 22, 22, 22);
+        Ui.draw(ctx, "FLOWSY", px + 38, y + 12, 0xFFFFFFFF);
+        Ui.draw(ctx, "VISUALS", px + 38, y + 22, accent);
+        Ui.draw(ctx, TABS[tab], px + SIDE + 12, y + 17, 0xFFFFFFFF);
+
+        // zaznaczenie zakładki płynnie przesuwa się jak kropla
+        float wanted = tab * tabHeight();
+        marker = marker < 0 ? wanted : marker + (wanted - marker) * ease;
+        Glass.panel(ctx, px + 10, y + 40 + marker, SIDE - 18, tabHeight() - 2, 8, 0x70000000 | rgb, 0.3f);
         for (int i = 0; i < TABS.length; i++) {
-            int ty = y + 46 + i * tabHeight();
-            boolean hover = inside(mouseX, mouseY, px + 6, ty, SIDE - 12, tabHeight() - 3);
-            if (i == tab || hover) {
-                round(ctx, px + 6, ty, SIDE - 12, tabHeight() - 3, i == tab ? 0xFF222740 : 0xFF1A1E2F);
+            int ty = y + 40 + i * tabHeight();
+            boolean hover = inside(mouseX, mouseY, px + 10, ty, SIDE - 18, tabHeight() - 2);
+            tabHover[i] += ((hover ? 1 : 0) - tabHover[i]) * ease;
+            if (i != tab && tabHover[i] > 0.02f) {
+                Glass.fill(ctx, px + 10, ty, SIDE - 18, tabHeight() - 2, 8,
+                        Glass.white(0.10f * tabHover[i]), Glass.white(0.05f * tabHover[i]));
             }
-            if (i == tab) ctx.fill(px + 6, ty + 3, px + 8, ty + tabHeight() - 6, accent);
-            ctx.drawTextWithShadow(textRenderer, TABS[i], px + 14, ty + (tabHeight() - 11) / 2,
-                    i == tab ? 0xFFFFFFFF : 0xFF9AA0B8);
+            Ui.draw(ctx, TABS[i], px + 17 + Math.round(tabHover[i] * 2), ty + (tabHeight() - 11) / 2,
+                    i == tab ? 0xFFFFFFFF : 0xFFC3C8DC);
         }
 
-        ctx.enableScissor(px + SIDE, y + HEAD, px + pw, y + ph - 4);
-        int x = px + SIDE + 8 + Math.round(slide);
-        int w = pw - SIDE - 16;
+        ctx.enableScissor(px + SIDE, y + HEAD - 4, px + pw - 2, y + ph - 6);
+        int x = px + SIDE + 6 + Math.round(slide);
+        int w = pw - SIDE - 14;
         for (int i = 0; i < rows.size(); i++) {
             Row row = rows.get(i);
-            int ry = y + HEAD + 6 + i * ROW - Math.round(scroll);
+            int ry = y + HEAD + i * ROW - Math.round(scrollShown);
+            if (ry > y + ph || ry + ROW < y + HEAD - 4) continue;
             boolean hover = inside(mouseX, mouseY, x, ry, w, ROW - 3);
-            round(ctx, x, ry, w, ROW - 3, hover ? 0xFF1C2032 : 0xFF151826);
-            ctx.drawTextWithShadow(textRenderer, row.label, x + 8, ry + 7, 0xFFE4E7F5);
+            row.hover += ((hover ? 1 : 0) - row.hover) * ease;
+            Glass.panel(ctx, x, ry, w, ROW - 3, 9, 0x38303858, row.hover);
+            if (!(row instanceof Button)) Ui.draw(ctx, row.label, x + 9, ry + 6, 0xFFEDEFFA);
 
-            if (row instanceof Toggle t) {
-                t.knob += ((t.get.getAsBoolean() ? 1 : 0) - t.knob) * ease;
-                int sx = x + w - 34;
-                round(ctx, sx, ry + 5, 26, 11, t.get.getAsBoolean() ? accent : 0xFF353A52);
-                round(ctx, sx + 2 + Math.round(t.knob * 15), ry + 7, 7, 7, 0xFFFFFFFF);
+            if (row instanceof Toggle toggle) {
+                toggle.knob += ((toggle.get.getAsBoolean() ? 1 : 0) - toggle.knob) * ease;
+                int sx = x + w - 36;
+                Glass.panel(ctx, sx, ry + 5, 28, 12, 6, toggle.get.getAsBoolean() ? 0xD0000000 | rgb : 0x80454C66, 0f);
+                float kx = sx + 1.5f + toggle.knob * 14;
+                float stretch = (float) Math.sin(toggle.knob * Math.PI) * 4; // efekt płynnej kropli
+                Glass.fill(ctx, kx - stretch / 2, ry + 6.5f, 11 + stretch, 9, 4.5f, 0xFFFFFFFF, 0xFFDDE2F5);
             } else if (row instanceof Slider s) {
                 int bx = barX(x, w), bw = barW(w);
-                float f = (s.get.get() - s.min) / (s.max - s.min);
-                f = Math.max(0, Math.min(1, f));
+                float f = Math.max(0, Math.min(1, (s.get.get() - s.min) / (s.max - s.min)));
                 if (s.hue) {
-                    for (int k = 0; k < bw; k += 3) {
-                        ctx.fill(bx + k, ry + 8, bx + Math.min(k + 3, bw), ry + 13,
+                    for (int k = 0; k < bw; k += 2) {
+                        ctx.fill(bx + k, ry + 9, bx + Math.min(k + 2, bw), ry + 13,
                                 0xFF000000 | Effects.rgb(k / (float) bw));
                     }
                 } else {
-                    ctx.fill(bx, ry + 9, bx + bw, ry + 12, 0xFF353A52);
-                    ctx.fill(bx, ry + 9, bx + Math.round(f * bw), ry + 12, accent);
-                    String value = s.max > 50 ? String.valueOf(Math.round(s.get.get()))
+                    Glass.fill(ctx, bx, ry + 9, bw, 4, 2, 0x90404662, 0x90404662);
+                    Glass.fill(ctx, bx, ry + 9, Math.max(4, f * bw), 4, 2, accent, accent);
+                    String value = s.max > 2.5f ? String.valueOf(Math.round(s.get.get()))
                             : String.format(Locale.ROOT, "%.2f", s.get.get());
-                    ctx.drawTextWithShadow(textRenderer, value, bx - textRenderer.getWidth(value) - 6, ry + 7, 0xFF9AA0B8);
+                    Ui.draw(ctx, value, bx - Ui.width(value) - 8, ry + 6, 0xFFB7BDD4);
                 }
-                int hx = bx + Math.round(f * bw);
-                ctx.fill(hx - 2, ry + 5, hx + 2, ry + 16, 0xFFFFFFFF);
+                Glass.panel(ctx, bx + f * bw - 5, ry + 5, 10, 12, 5,
+                        s.hue ? 0xFF000000 | Effects.rgb(s.get.get()) : 0xF0E8ECFA, row.hover);
             } else if (row instanceof Cycle cy) {
-                String value = "‹ " + cy.values[Math.floorMod(cy.get.getAsInt(), cy.values.length)] + " ›";
-                ctx.drawTextWithShadow(textRenderer, value, x + w - textRenderer.getWidth(value) - 8, ry + 7, accent);
+                String value = "‹  " + cy.values[Math.floorMod(cy.get.getAsInt(), cy.values.length)] + "  ›";
+                int bw = Ui.width(value) + 14;
+                Glass.panel(ctx, x + w - bw - 4, ry + 3, bw, 16, 8, 0x60000000 | rgb, row.hover);
+                Ui.draw(ctx, value, x + w - bw + 3, ry + 6, 0xFFFFFFFF);
             } else {
-                ctx.fill(x + 8, ry + 17, x + 8 + textRenderer.getWidth(row.label), ry + 18, Hud.argb(0.8f, accent));
+                Glass.panel(ctx, x, ry, w, ROW - 3, 9, 0x80000000 | rgb, row.hover);
+                Ui.centered(ctx, row.label, x + w / 2, ry + 6, 0xFFFFFFFF);
             }
         }
         ctx.disableScissor();
+
+        float max = maxScroll();
+        if (max > 0) {
+            float track = ph - HEAD - 10;
+            float size = Math.max(20, track * track / (track + max));
+            Glass.fill(ctx, px + pw - 6, y + HEAD + (track - size) * scrollShown / max, 2.5f, size, 1.2f,
+                    Hud.argb(0.7f, rgb), Hud.argb(0.7f, rgb));
+        }
     }
 
-    private void round(DrawContext ctx, int x, int y, int w, int h, int color) {
-        ctx.fill(x + 1, y, x + w - 1, y + 1, color);
-        ctx.fill(x, y + 1, x + w, y + h - 1, color);
-        ctx.fill(x + 1, y + h - 1, x + w - 1, y + h, color);
+    private void blob(DrawContext ctx, float x, float y, float radius, int rgb) {
+        for (int i = 4; i >= 1; i--) {
+            float r = radius * i / 4f;
+            Glass.fill(ctx, x - r, y - r, r * 2, r * 2, r, Hud.argb(0.07f, rgb), Hud.argb(0.07f, rgb));
+        }
     }
 
     private int tabHeight() {
-        return Math.min(26, (ph - 50) / TABS.length);
+        return Math.min(25, (ph - 46) / TABS.length);
+    }
+
+    private float maxScroll() {
+        return Math.max(0, rows.size() * ROW - (ph - HEAD - 8));
     }
 
     private static int barW(int w) {
-        return Math.min(100, w / 3);
+        return Math.min(104, w / 3);
     }
 
     private static int barX(int x, int w) {
-        return x + w - barW(w) - 8;
+        return x + w - barW(w) - 10;
     }
 
     private static boolean inside(double mx, double my, int x, int y, int w, int h) {
@@ -301,18 +369,16 @@ public final class FlowsyScreen extends Screen {
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
         for (int i = 0; i < TABS.length; i++) {
-            if (inside(mx, my, px + 6, py + 46 + i * tabHeight(), SIDE - 12, tabHeight() - 3)) {
-                tab = i;
-                slide = Config.get().menuAnimations ? 30 : 0;
-                build();
+            if (inside(mx, my, px + 10, py + 40 + i * tabHeight(), SIDE - 18, tabHeight() - 2)) {
+                select(i);
                 return true;
             }
         }
-        if (!inside(mx, my, px + SIDE, py + HEAD, pw - SIDE, ph - HEAD - 4)) return false;
+        if (!inside(mx, my, px + SIDE, py + HEAD - 4, pw - SIDE, ph - HEAD - 2)) return false;
 
-        int x = px + SIDE + 8, w = pw - SIDE - 16;
+        int x = px + SIDE + 6, w = pw - SIDE - 14;
         for (int i = 0; i < rows.size(); i++) {
-            if (!inside(mx, my, x, py + HEAD + 6 + i * ROW - Math.round(scroll), w, ROW - 3)) continue;
+            if (!inside(mx, my, x, py + HEAD + i * ROW - Math.round(scrollShown), w, ROW - 3)) continue;
             Row row = rows.get(i);
             if (row instanceof Toggle t) {
                 t.set.accept(!t.get.getAsBoolean());
@@ -331,7 +397,7 @@ public final class FlowsyScreen extends Screen {
     }
 
     private void drag(double mx) {
-        int x = px + SIDE + 8, w = pw - SIDE - 16;
+        int x = px + SIDE + 6, w = pw - SIDE - 14;
         float f = (float) Math.max(0, Math.min(1, (mx - barX(x, w)) / barW(w)));
         dragging.set.accept(dragging.min + f * (dragging.max - dragging.min));
     }
@@ -351,8 +417,7 @@ public final class FlowsyScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mx, double my, double horizontal, double vertical) {
-        float max = Math.max(0, rows.size() * ROW + 12 - (ph - HEAD - 4));
-        scroll = (float) Math.max(0, Math.min(max, scroll - vertical * ROW));
+        scroll = (float) Math.max(0, Math.min(maxScroll(), scroll - vertical * ROW));
         return true;
     }
 

@@ -1,7 +1,6 @@
 package dev.flowsy.visuals;
 
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.render.RenderTickCounter;
 import net.minecraft.client.util.math.MatrixStack;
@@ -50,7 +49,6 @@ public final class Hud {
         MinecraftClient client = MinecraftClient.getInstance();
         if (!c.enabled || client.options.hudHidden) return;
 
-        TextRenderer font = client.textRenderer;
         MatrixStack m = ctx.getMatrices();
         long now = System.currentTimeMillis();
         int w = ctx.getScaledWindowWidth(), h = ctx.getScaledWindowHeight();
@@ -87,7 +85,7 @@ public final class Hud {
         for (Damage d : DAMAGE) {
             float t = progress(now, d.start(), 800);
             int color = argb(Math.max(0.05f, 1 - t * t), d.crit() ? Effects.rgb(c.critHue) : 0xFFFFFF);
-            ctx.drawTextWithShadow(font, d.text(), cx + 14 + d.offset(), cy - 6 - Math.round(easeOut(t) * 22), color);
+            Ui.draw(ctx, d.text(), cx + 14 + d.offset(), cy - 6 - Math.round(easeOut(t) * 22), color);
         }
 
         // napis CRITICAL
@@ -97,7 +95,7 @@ public final class Hud {
             m.push();
             m.translate(cx, cy + 22, 0);
             m.scale(scale, scale, 1f);
-            ctx.drawCenteredTextWithShadow(font, "✦ CRITICAL ✦", 0, 0,
+            Ui.centered(ctx, "✦ CRITICAL ✦", 0, 0,
                     argb(Math.max(0.05f, 1 - p * p), Effects.rgb(c.critHue)));
             m.pop();
         }
@@ -108,13 +106,13 @@ public final class Hud {
             float in = easeOut(Math.min(1f, p * 6));
             float alpha = p < 0.75f ? 1f : (1f - p) * 4f;
             int y = Math.round(h * 0.2f - (1 - in) * 20);
-            int half = Math.round(Math.max(70, font.getWidth(victim) / 2 + 20) * in);
+            int half = Math.round(Math.max(70, Ui.width(victim) / 2 + 20) * in);
             int accent = Effects.rgb(c.hitHue);
             ctx.fill(cx - half, y, cx + half, y + 30, argb(alpha * 0.75f, 0x0D0F17));
             ctx.fill(cx - half, y + 29, cx + half, y + 30, argb(alpha, accent));
             if (alpha > 0.05f) {
-                ctx.drawCenteredTextWithShadow(font, "ELIMINACJA", cx, y + 5, argb(alpha, accent));
-                ctx.drawCenteredTextWithShadow(font, victim, cx, y + 17, argb(alpha, 0xFFFFFF));
+                Ui.centered(ctx, "ELIMINACJA", cx, y + 5, argb(alpha, accent));
+                Ui.centered(ctx, victim, cx, y + 17, argb(alpha, 0xFFFFFF));
             }
         }
     }
