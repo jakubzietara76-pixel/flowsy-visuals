@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "flowsyvisuals",
+  "version": "${version}",
+  "name": "FLOWSY VISUALS",
+  "description": "Wizualne efekty PvP: trafienia, krytyki, cząsteczki, animacje i wygląd przedmiotów.",
+  "icon": "assets/flowsyvisuals/icon.png",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.flowsy.visuals.FlowsyClient"] },
+  "mixins": ["flowsyvisuals.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

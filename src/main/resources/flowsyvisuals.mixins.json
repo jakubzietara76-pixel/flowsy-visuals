@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.flowsy.visuals.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["HeldItemRendererMixin", "LivingEntityMixin"],
+  "injectors": { "defaultRequire": 1 }
+}
