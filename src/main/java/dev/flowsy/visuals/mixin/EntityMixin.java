@@ -2,6 +2,7 @@ package dev.flowsy.visuals.mixin;
 
 import dev.flowsy.visuals.Config;
 import dev.flowsy.visuals.Effects;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -23,6 +24,9 @@ public abstract class EntityMixin {
 
     private boolean flowsy$active() {
         Entity self = (Entity) (Object) this;
-        return self.getWorld().isClient && Config.get().highlightOutline && Effects.highlight(self) > 0f;
+        if (!self.getWorld().isClient || !Config.get().highlightOutline || Effects.highlight(self) <= 0f) return false;
+        // bez podświetlania przez ściany
+        var player = MinecraftClient.getInstance().player;
+        return player != null && player.canSee(self);
     }
 }
