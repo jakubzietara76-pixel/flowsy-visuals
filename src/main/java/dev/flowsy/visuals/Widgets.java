@@ -61,13 +61,13 @@ public final class Widgets {
 
     public static final List<Widget> ALL = List.of(
             new Widget("bar", 0.5f, 0.01f, () -> Config.get().wBar, Widgets::bar),
-            new Widget("keys", 0.01f, 0.02f, () -> Config.get().wHotkeys, Widgets::hotkeys),
-            new Widget("potions", 0.2f, 0.02f, () -> Config.get().wPotions, Widgets::potions),
-            new Widget("inventory", 0.99f, 0.3f, () -> Config.get().wInventory, Widgets::inventory),
-            new Widget("armor", 0.99f, 0.55f, () -> Config.get().wArmor, Widgets::armor),
-            new Widget("info", 0.01f, 0.8f, () -> Config.get().wInfo, Widgets::info),
-            new Widget("keystrokes", 0.01f, 0.45f, () -> Config.get().wKeystrokes, Widgets::keystrokes),
-            new Widget("target", 0.65f, 0.6f, () -> Config.get().wTarget, Widgets::target));
+            new Widget("keys", 0.01f, 0.36f, () -> Config.get().wHotkeys, Widgets::hotkeys),
+            new Widget("potions", 0.01f, 0.13f, () -> Config.get().wPotions, Widgets::potions),
+            new Widget("inventory", 0.99f, 0.36f, () -> Config.get().wInventory, Widgets::inventory),
+            new Widget("armor", 0.99f, 0.68f, () -> Config.get().wArmor, Widgets::armor),
+            new Widget("info", 0.01f, 0.95f, () -> Config.get().wInfo, Widgets::info),
+            new Widget("keystrokes", 0.2f, 0.62f, () -> Config.get().wKeystrokes, Widgets::keystrokes),
+            new Widget("target", 0.72f, 0.84f, () -> Config.get().wTarget, Widgets::target));
 
     public static void render(DrawContext ctx, boolean editing) {
         Config c = Config.get();

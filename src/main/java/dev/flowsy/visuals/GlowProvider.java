@@ -4,7 +4,6 @@ import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.TexturedRenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.util.Identifier;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -16,10 +15,6 @@ import java.util.Map;
  * i dokłada kolorową poświatę (kilka lekko przesuniętych, dodawanych kopii).
  */
 public final class GlowProvider implements VertexConsumerProvider {
-    private static final Identifier ATLAS = Identifier.ofVanilla("textures/atlas/blocks.png");
-    private static final float[][] OFFSETS = {
-            {1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
-
     private final VertexConsumerProvider target;
     private final Map<RenderLayer, Recorder> layers = new LinkedHashMap<>();
 
@@ -50,13 +45,20 @@ public final class GlowProvider implements VertexConsumerProvider {
         int rgb = Effects.rgb(Effects.cycled(c.itemHue, c.itemRainbow));
         float pulse = 0.85f + 0.15f * (float) Math.sin((System.currentTimeMillis() % 100_000L) / 300.0);
         float k = c.itemGlowStrength * pulse;
-        int r = Math.round(((rgb >> 16) & 255) * k * 0.35f);
-        int g = Math.round(((rgb >> 8) & 255) * k * 0.35f);
-        int b = Math.round((rgb & 255) * k * 0.35f);
-        VertexConsumer glow = target.getBuffer(RenderLayer.getEyes(ATLAS));
-        for (float[] o : OFFSETS) {
-            float d = 0.008f;
-            for (Vertex v : atlasVertices) v.write(glow, o[0] * d, o[1] * d, o[2] * d, r, g, b, 255);
+        int r = (rgb >> 16) & 255, g = (rgb >> 8) & 255, b = rgb & 255;
+        VertexConsumer glow = target.getBuffer(GlowLayer.ITEM);
+        // dwie obwódki: bliższa mocniejsza, dalsza słabsza
+        for (int ring = 1; ring <= 2; ring++) {
+            int alpha = Math.round(255 * k * (ring == 1 ? 0.11f : 0.05f));
+            float d = 0.007f * ring;
+            for (int x = -1; x <= 1; x++) {
+                for (int y = -1; y <= 1; y++) {
+                    for (int z = -1; z <= 1; z++) {
+                        if (Math.abs(x) + Math.abs(y) + Math.abs(z) != 1 && Math.abs(x * y * z) != 1) continue;
+                        for (Vertex v : atlasVertices) v.write(glow, x * d, y * d, z * d, r, g, b, alpha);
+                    }
+                }
+            }
         }
     }
 

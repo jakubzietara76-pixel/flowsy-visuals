@@ -51,6 +51,13 @@ jobs:
           command -v convert >/dev/null || sudo apt-get install -y -qq imagemagick
           convert run/screenshots/fx.png -resize 800x -define jpeg:extent=28kb shot.jpg
           base64 -w0 shot.jpg | fold -w 4000 | awk '{printf "::notice title=fx-%02d::%s\n", NR, $0}'
+      - name: Screenshot sky
+        if: always()
+        run: |
+          [ -f run/screenshots/sky.png ] || exit 0
+          command -v convert >/dev/null || sudo apt-get install -y -qq imagemagick
+          convert run/screenshots/sky.png -resize 800x -define jpeg:extent=28kb shot.jpg
+          base64 -w0 shot.jpg | fold -w 4000 | awk '{printf "::notice title=sky-%02d::%s\n", NR, $0}'
       - uses: actions/upload-artifact@v4
         with:
           name: flowsy-visuals

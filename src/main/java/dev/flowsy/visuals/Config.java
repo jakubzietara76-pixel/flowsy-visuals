@@ -65,7 +65,7 @@ public final class Config {
     public float cycleSpeed = 0.05f;
     public boolean storm = false;
     public float stormHue = 0.62f;
-    public float stormAlpha = 0.85f;
+    public float stormAlpha = 0.95f;
     public float stormSpeed = 1.0f;
     public boolean mist = false;
     public float mistDistance = 0.6f;

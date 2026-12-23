@@ -48,12 +48,12 @@ final class Scenery {
             float vein = Math.max(0f, 1f - Math.abs(field - 0.5f) * 9f);
             vein *= vein;
             float light = Math.min(1f, vein * (0.35f + cloud));
-            float body = 0.12f + 0.5f * cloud;
+            float body = 0.04f + 0.34f * cloud * cloud;
             int r = Math.round(MathHelper.lerp(light, tr * body, 255));
             int g = Math.round(MathHelper.lerp(light, tg * body, 255));
             int b = Math.round(MathHelper.lerp(light, tb * body, 255));
             float fade = MathHelper.clamp((y + 0.08f) * 5f, 0f, 1f); // miękko przy horyzoncie
-            int a = Math.round(255 * c.stormAlpha * fade * Math.min(1f, 0.55f + cloud * 0.4f + light));
+            int a = Math.round(255 * c.stormAlpha * fade * Math.min(1f, 0.82f + cloud * 0.2f + light));
             SKY[n] = (a << 24) | (r << 16) | (g << 8) | b;
         }
 

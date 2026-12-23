@@ -24,7 +24,7 @@ import java.util.function.Supplier;
 public final class FlowsyScreen extends Screen {
     private static final Identifier LOGO = Identifier.of("flowsyvisuals", "icon.png");
     public static final String[] TABS = {"PvP", "Podświetlenie", "Krytyki", "Target", "Świat",
-            "Kosmetyki", "Przedmioty", "Animacje", "Ustawienia", "Blok", "Widgety"};
+            "Kosmetyki", "Przedmioty", "Animacje", "Blok", "Widgety", "Ustawienia"};
     private static final int ROW = 25, SIDE = 112, HEAD = 40;
     private static int tab;
 
@@ -213,7 +213,7 @@ public final class FlowsyScreen extends Screen {
                 toggle("Kołysanie w dłoni", () -> c.holdSway, v -> c.holdSway = v);
                 toggle("Płynne używanie", () -> c.smoothUse, v -> c.smoothUse = v);
             }
-            case 9 -> {
+            case 8 -> {
                 toggle("Podświetlaj blok", () -> c.blockOverlay, v -> c.blockOverlay = v);
                 hue("Kolor", () -> c.blockHue, v -> c.blockHue = v);
                 slider("Krycie wypełnienia", 0f, 0.8f, () -> c.blockAlpha, v -> c.blockAlpha = v);
@@ -221,7 +221,7 @@ public final class FlowsyScreen extends Screen {
                 toggle("Płynne przesuwanie", () -> c.blockSmooth, v -> c.blockSmooth = v);
                 toggle("Tęczowy kolor", () -> c.blockRainbow, v -> c.blockRainbow = v);
             }
-            case 10 -> {
+            case 9 -> {
                 rows.add(new Button("Przesuń widgety", () -> client.setScreen(new HudEditScreen())));
                 toggle("Pasek górny", () -> c.wBar, v -> c.wBar = v);
                 toggle("Ekwipunek", () -> c.wInventory, v -> c.wInventory = v);

@@ -3,8 +3,9 @@ package dev.flowsy.visuals;
 import dev.flowsy.visuals.gui.FlowsyScreen;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.option.Perspective;
+import net.minecraft.client.tutorial.TutorialStep;
 import net.minecraft.client.util.ScreenshotRecorder;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.passive.PigEntity;
 import net.minecraft.resource.DataConfiguration;
 import net.minecraft.server.integrated.IntegratedServer;
@@ -58,9 +59,10 @@ final class SmokeTest {
         inWorld++;
         Config c = Config.get();
         if (inWorld == 60) {
-            c.storm = c.itemGlow = c.wKeystrokes = c.wHotkeys = c.chinaHat = true;
+            c.itemGlow = true;
             client.setScreen(null);
-            run(server, "time set noon", "gamemode survival @a", "tp @a ~ 120 ~ 0 25",
+            run(server, "gamerule sendCommandFeedback false", "gamerule announceAdvancements false",
+                    "time set noon", "gamemode survival @a", "tp @a ~ 120 ~ 0 25",
                     "execute at @p run fill ~-8 119 ~-8 ~8 119 ~10 grass_block",
                     "execute at @p run fill ~-8 120 ~-8 ~8 128 ~10 air",
                     "execute at @p run setblock ~1 120 ~2 gold_block",
@@ -69,25 +71,36 @@ final class SmokeTest {
                     "item replace entity @a armor.head with diamond_helmet",
                     "give @a golden_apple 8", "effect give @a speed 100 1");
         }
-        if (inWorld == 100) {
-            client.player.setYaw(-20f);
-            client.player.setPitch(32f);
+        if (inWorld == 90) {
+            client.options.tutorialStep = TutorialStep.NONE;
+            client.getTutorialManager().setStep(TutorialStep.NONE);
         }
-        if (inWorld == 180) shot(client, "hud");
-        if (inWorld == 190) {
-            client.player.setYaw(10f);
-            client.player.setPitch(8f);
-        }
-        if (inWorld >= 210 && inWorld <= 214) {
+        if (inWorld == 100) look(client, -31f, 22f);
+        if (inWorld == 170) shot(client, "hud");
+        if (inWorld == 180) look(client, 18f, 19f);
+        if (inWorld == 200) {
             for (var e : client.world.getEntities()) {
-                if (inWorld == 210 && e instanceof PigEntity) WorldFx.crit((LivingEntity) e);
+                if (e instanceof PigEntity pig) WorldFx.crit(pig);
             }
         }
-        if (inWorld == 216) shot(client, "fx");
-        if (inWorld == 260) {
+        if (inWorld == 205) shot(client, "fx");
+        if (inWorld == 215) {
+            c.storm = c.chinaHat = true;
+            client.options.setPerspective(Perspective.THIRD_PERSON_BACK);
+            run(server, "time set 13000");
+            look(client, 0f, -8f);
+        }
+        if (inWorld == 260) client.player.jump();
+        if (inWorld == 266) shot(client, "sky");
+        if (inWorld == 300) {
             System.out.println("FLOWSY_SMOKE_OK");
             client.scheduleStop();
         }
+    }
+
+    private static void look(MinecraftClient client, float yaw, float pitch) {
+        client.player.setYaw(yaw);
+        client.player.setPitch(pitch);
     }
 
     private static void run(IntegratedServer server, String... commands) {
@@ -99,6 +112,8 @@ final class SmokeTest {
     }
 
     private static void shot(MinecraftClient client, String name) {
+        client.inGameHud.getChatHud().clear(false);
+        client.getToastManager().clear();
         ScreenshotRecorder.saveScreenshot(client.runDirectory, name + ".png", client.getFramebuffer(), text -> {
         });
     }

@@ -6,6 +6,7 @@
   "description": "Wizualne efekty PvP: trafienia, krytyki, cząsteczki, animacje i wygląd przedmiotów.",
   "icon": "assets/flowsyvisuals/icon.png",
   "environment": "client",
+  "accessWidener": "flowsyvisuals.accesswidener",
   "entrypoints": { "client": ["dev.flowsy.visuals.FlowsyClient"] },
   "mixins": ["flowsyvisuals.mixins.json"],
   "depends": {
