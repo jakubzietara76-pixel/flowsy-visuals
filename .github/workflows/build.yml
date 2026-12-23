@@ -30,15 +30,27 @@ jobs:
             exit 1
           }
           grep -iE "flowsyvisuals.*(font|texture|missing)|Unable to load font" smoke.log | head -5 | sed 's/^/::warning::/' || true
-      - name: Publish screenshots as notes
+      - name: Screenshot menu
         if: always()
         run: |
+          [ -f run/screenshots/menu.png ] || exit 0
           command -v convert >/dev/null || sudo apt-get install -y -qq imagemagick
-          for f in run/screenshots/*.png; do
-            [ -f "$f" ] || continue
-            convert "$f" -resize 800x -quality 60 shot.jpg
-            echo "::notice title=$(basename "$f" .png)::$(base64 -w0 shot.jpg)"
-          done
+          convert run/screenshots/menu.png -resize 800x -define jpeg:extent=28kb shot.jpg
+          base64 -w0 shot.jpg | fold -w 4000 | awk '{printf "::notice title=menu-%02d::%s\n", NR, $0}'
+      - name: Screenshot hud
+        if: always()
+        run: |
+          [ -f run/screenshots/hud.png ] || exit 0
+          command -v convert >/dev/null || sudo apt-get install -y -qq imagemagick
+          convert run/screenshots/hud.png -resize 800x -define jpeg:extent=28kb shot.jpg
+          base64 -w0 shot.jpg | fold -w 4000 | awk '{printf "::notice title=hud-%02d::%s\n", NR, $0}'
+      - name: Screenshot fx
+        if: always()
+        run: |
+          [ -f run/screenshots/fx.png ] || exit 0
+          command -v convert >/dev/null || sudo apt-get install -y -qq imagemagick
+          convert run/screenshots/fx.png -resize 800x -define jpeg:extent=28kb shot.jpg
+          base64 -w0 shot.jpg | fold -w 4000 | awk '{printf "::notice title=fx-%02d::%s\n", NR, $0}'
       - uses: actions/upload-artifact@v4
         with:
           name: flowsy-visuals
