@@ -2,7 +2,7 @@
 
 Wizualny mod PvP dla Minecraft Java 1.21.4 (Fabric). Działa tylko po stronie klienta.
 
-**Uwaga:** ten kod nie był jeszcze kompilowany ani testowany w grze.
+GitHub buduje moda i sprawdza, czy gra się z nim uruchamia i otwiera menu. Efekty w świecie trzeba sprawdzić w grze.
 
 ## Budowanie przez GitHub (bez instalowania narzędzi)
 1. Załóż nowe repozytorium na github.com.
@@ -24,7 +24,7 @@ Plik `.jar` pojawi się w `build/libs/`.
 ## Co sprawdzić po pierwszym uruchomieniu
 - menu i wszystkie dziewięć zakładek,
 - trafienie, krytyk (cios w trakcie spadania) i zabicie moba,
-- animacje miecza oraz zmianę tekstur w zakładce Item Visuals.
+- animacje miecza oraz zmianę tekstur w zakładce Przedmioty.
 
 ## Ograniczenia
 - Efekt trafienia pojawia się po potwierdzeniu obrażeń przez serwer.
