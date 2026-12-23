@@ -33,6 +33,7 @@ jobs:
       - name: Publish screenshots as notes
         if: always()
         run: |
+          command -v convert >/dev/null || sudo apt-get install -y -qq imagemagick
           for f in run/screenshots/*.png; do
             [ -f "$f" ] || continue
             convert "$f" -resize 800x -quality 60 shot.jpg
