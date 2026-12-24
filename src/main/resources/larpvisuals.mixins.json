@@ -1,0 +1,18 @@
+{
+  "required": true,
+  "package": "dev.larp.visuals.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "HeldItemRendererMixin",
+    "LivingEntityMixin",
+    "EntityMixin",
+    "LivingEntityRendererMixin",
+    "BackgroundRendererMixin",
+    "ClientWorldMixin",
+    "SoundSystemMixin",
+    "TextVisitFactoryMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

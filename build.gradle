@@ -3,11 +3,11 @@ plugins {
 }
 
 version = project.mod_version
-group = 'dev.flowsy'
-base { archivesName = 'flowsy-visuals' }
+group = 'dev.larp'
+base { archivesName = 'larp-visuals' }
 
 loom {
-    accessWidenerPath = file('src/main/resources/flowsyvisuals.accesswidener')
+    accessWidenerPath = file('src/main/resources/larpvisuals.accesswidener')
 }
 
 dependencies {

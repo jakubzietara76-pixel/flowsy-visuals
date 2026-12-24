@@ -21,15 +21,15 @@ jobs:
           }
       - name: Start the game once
         env:
-          FLOWSY_SMOKE: '1'
+          LARP_SMOKE: '1'
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri
           timeout 600 xvfb-run -a -s "-screen 0 1280x720x24" gradle runClient --no-daemon 2>&1 | tee smoke.log || true
-          grep -q FLOWSY_SMOKE_OK smoke.log || {
-            grep -E "Exception|Caused by|Mixin|/ERROR|/FATAL|flowsy" smoke.log | head -30 | cut -c1-300 | awk '{printf "%s%%0A", $0}' | sed 's/^/::error::/'
+          grep -q LARP_SMOKE_OK smoke.log || {
+            grep -E "Exception|Caused by|Mixin|/ERROR|/FATAL|larp" smoke.log | head -30 | cut -c1-300 | awk '{printf "%s%%0A", $0}' | sed 's/^/::error::/'
             exit 1
           }
-          grep -iE "flowsyvisuals.*(font|texture|missing)|Unable to load font|unknown soundEvent|File .*flowsyvisuals.* does not exist" smoke.log | head -5 | sed 's/^/::warning::/' || true
+          grep -iE "larpvisuals.*(font|texture|missing)|Unable to load font|unknown soundEvent|File .*larpvisuals.* does not exist" smoke.log | head -5 | sed 's/^/::warning::/' || true
       - name: Screenshot menu
         if: always()
         run: |
@@ -37,13 +37,13 @@ jobs:
           command -v convert >/dev/null || sudo apt-get install -y -qq imagemagick
           convert run/screenshots/menu.png -resize 800x -define jpeg:extent=28kb shot.jpg
           base64 -w0 shot.jpg | fold -w 4000 | awk '{printf "::notice title=menu-%02d::%s\n", NR, $0}'
-      - name: Screenshot aura
+      - name: Screenshot wings
         if: always()
         run: |
-          [ -f run/screenshots/aura.png ] || exit 0
+          [ -f run/screenshots/wings.png ] || exit 0
           command -v convert >/dev/null || sudo apt-get install -y -qq imagemagick
-          convert run/screenshots/aura.png -resize 800x -define jpeg:extent=28kb shot.jpg
-          base64 -w0 shot.jpg | fold -w 4000 | awk '{printf "::notice title=aura-%02d::%s\n", NR, $0}'
+          convert run/screenshots/wings.png -resize 800x -define jpeg:extent=28kb shot.jpg
+          base64 -w0 shot.jpg | fold -w 4000 | awk '{printf "::notice title=wings-%02d::%s\n", NR, $0}'
       - name: Screenshot kill
         if: always()
         run: |
@@ -53,5 +53,5 @@ jobs:
           base64 -w0 shot.jpg | fold -w 4000 | awk '{printf "::notice title=kill-%02d::%s\n", NR, $0}'
       - uses: actions/upload-artifact@v4
         with:
-          name: flowsy-visuals
+          name: larp-visuals
           path: build/libs/*.jar

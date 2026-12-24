@@ -1,0 +1,17 @@
+{
+  "bubble": {
+    "sounds": [
+      "larpvisuals:bubble"
+    ]
+  },
+  "pop": {
+    "sounds": [
+      "larpvisuals:pop"
+    ]
+  },
+  "smooth": {
+    "sounds": [
+      "larpvisuals:smooth"
+    ]
+  }
+}
