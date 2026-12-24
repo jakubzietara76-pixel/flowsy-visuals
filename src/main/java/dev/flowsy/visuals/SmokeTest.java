@@ -42,7 +42,7 @@ final class SmokeTest {
             screen.select(step / 5);
         }
         int end = FlowsyScreen.TABS.length * 5 + 10;
-        if (step == end && client.currentScreen instanceof FlowsyScreen screen) screen.select(1);
+        if (step == end && client.currentScreen instanceof FlowsyScreen screen) screen.select(0);
         if (step == end + 20) shot(client, "menu");
         if (step == end + 30) {
             client.options.getViewDistance().setValue(4);
@@ -92,7 +92,17 @@ final class SmokeTest {
         }
         if (inWorld == 260) client.player.jump();
         if (inWorld == 266) shot(client, "sky");
-        if (inWorld == 300) {
+        if (inWorld == 270) {
+            c.chinaHat = c.storm = false;
+            c.mistFx = c.lightning = c.itemOutlineOnly = c.itemGlow = true;
+            c.scales.put("bar", 1.3f);
+            client.options.setPerspective(Perspective.FIRST_PERSON);
+            run(server, "time set 18000", "effect give @a night_vision 100 0 true");
+            look(client, 5f, 4f);
+        }
+        if (inWorld == 320) WorldFx.testLightning();
+        if (inWorld == 321) shot(client, "mist");
+        if (inWorld == 330) {
             System.out.println("FLOWSY_SMOKE_OK");
             client.scheduleStop();
         }

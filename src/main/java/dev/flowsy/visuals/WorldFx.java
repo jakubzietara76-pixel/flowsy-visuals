@@ -79,6 +79,10 @@ public final class WorldFx {
         CIRCLES.add(new Circle(pos.add(0, 0.03, 0), System.currentTimeMillis(), life, radius, rgb));
     }
 
+    static void testLightning() {
+        Atmosphere.strike(MinecraftClient.getInstance());
+    }
+
     // ---------- logika co tick ----------
 
     public static void tick(MinecraftClient client) {
@@ -88,6 +92,7 @@ public final class WorldFx {
             CIRCLES.clear();
             GROUND.clear();
             aimed = null;
+            Atmosphere.clear();
             return;
         }
         if (client.isPaused()) return;
@@ -172,6 +177,7 @@ public final class WorldFx {
         if (c.target && aimed != null) renderTarget(context, m, out, cam, delta, now, c);
 
         buffers.draw(RenderLayer.getDebugQuads());
+        Atmosphere.render(m, buffers, context.camera(), delta, now);
     }
 
     private static void renderTarget(WorldRenderContext context, MatrixStack m, VertexConsumer out, Vec3d cam,
@@ -184,7 +190,7 @@ public final class WorldFx {
         m.multiply(context.camera().getRotation());
         m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees((now % 3_600_000L) / 1000f * c.targetSpeed % 360f));
         float s = c.targetSize * (1f + 0.05f * MathHelper.sin((now % 100_000L) / 160f));
-        int rgb = Effects.rgb(c.targetHue);
+        int rgb = Effects.rgb(Effects.hueFor(aimed, c.targetHue));
         for (int i = 0; i < 4; i++) {
             Matrix4f mat = m.peek().getPositionMatrix();
             float len = s * 0.55f, th = s * 0.14f, g = s * 0.07f;

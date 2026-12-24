@@ -11,7 +11,7 @@ import java.nio.file.Path;
 /** Wszystkie ustawienia moda. Zapisywane w config/flowsyvisuals.json. */
 public final class Config {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-    private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("flowsyvisuals.json");
+    static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("flowsyvisuals.json");
     private static Config instance = new Config();
 
     public boolean enabled = true;
@@ -96,6 +96,25 @@ public final class Config {
     public boolean wTarget = true;
     public float widgetAlpha = 0.55f;
     public java.util.Map<String, float[]> positions = new java.util.HashMap<>();
+
+    // Atmosfera
+    public boolean mistFx = false;
+    public float mistHue = 0.76f;
+    public float mistDensity = 1.0f;
+    public float moteAmount = 1.0f;
+    public float mistRadius = 18f;
+    public boolean lightning = false;
+    public float lightningHue = 0.66f;
+    public float lightningRate = 1.0f;
+    public boolean thunder = false;
+    public boolean trail = false;
+    public float trailHue = 0.76f;
+    public float trailTime = 0.9f;
+    public boolean itemOutlineOnly = false;
+    public float widgetScale = 1.0f;
+    public java.util.Map<String, Float> scales = new java.util.HashMap<>();
+    public java.util.Set<String> friends = new java.util.LinkedHashSet<>();
+    public float friendHue = 0.38f;
 
     // Kosmetyki
     public boolean jumpCircles = true;

@@ -18,8 +18,11 @@ public final class GlowProvider implements VertexConsumerProvider {
     private final VertexConsumerProvider target;
     private final Map<RenderLayer, Recorder> layers = new LinkedHashMap<>();
 
-    public GlowProvider(VertexConsumerProvider target) {
+    private final boolean outlineOnly;
+
+    public GlowProvider(VertexConsumerProvider target, boolean outlineOnly) {
         this.target = target;
+        this.outlineOnly = outlineOnly;
     }
 
     @Override
@@ -33,6 +36,10 @@ public final class GlowProvider implements VertexConsumerProvider {
         layers.forEach((layer, recorder) -> {
             String name = layer.toString();
             boolean atlas = name.contains("atlas/blocks") && !name.contains("glint");
+            if (outlineOnly) {
+                if (atlas) atlasVertices.addAll(recorder.vertices);
+                return; // sam przedmiot nie jest rysowany
+            }
             // warstwa z przezroczystością, żeby alfa działała też dla bloków
             VertexConsumer out = target.getBuffer(atlas ? TexturedRenderLayers.getItemEntityTranslucentCull() : layer);
             for (Vertex v : recorder.vertices) {
@@ -46,17 +53,24 @@ public final class GlowProvider implements VertexConsumerProvider {
         float pulse = 0.85f + 0.15f * (float) Math.sin((System.currentTimeMillis() % 100_000L) / 300.0);
         float k = c.itemGlowStrength * pulse;
         int r = (rgb >> 16) & 255, g = (rgb >> 8) & 255, b = rgb & 255;
+        // wierzchołki są w układzie kamery: skalowanie o 1.05 odsuwa je bez zmiany obrazu na ekranie
+        float back = outlineOnly ? 1.05f : 1f;
+        if (outlineOnly) {
+            VertexConsumer mask = target.getBuffer(GlowLayer.MASK);
+            for (Vertex v : atlasVertices) v.write(mask, 0, 0, 0, 255, 255, 255, 255);
+        }
         VertexConsumer glow = target.getBuffer(GlowLayer.ITEM);
-        // dwie obwódki: bliższa mocniejsza, dalsza słabsza
-        for (int ring = 1; ring <= 2; ring++) {
-            int alpha = Math.round(255 * k * (ring == 1 ? 0.11f : 0.05f));
-            float d = 0.007f * ring;
-            for (int x = -1; x <= 1; x++) {
-                for (int y = -1; y <= 1; y++) {
-                    for (int z = -1; z <= 1; z++) {
-                        if (Math.abs(x) + Math.abs(y) + Math.abs(z) != 1 && Math.abs(x * y * z) != 1) continue;
-                        for (Vertex v : atlasVertices) v.write(glow, x * d, y * d, z * d, r, g, b, alpha);
-                    }
+        // trzy obwódki: od jasnej przy krawędzi po delikatną dalej
+        for (int ring = 1; ring <= 3; ring++) {
+            float strength = ring == 1 ? (outlineOnly ? 0.55f : 0.11f) : ring == 2 ? (outlineOnly ? 0.22f : 0.05f)
+                    : (outlineOnly ? 0.08f : 0f);
+            int alpha = Math.round(255 * k * strength);
+            if (alpha <= 0) continue;
+            float d = 0.0055f * ring;
+            for (int i = 0; i < 8; i++) {
+                float dx = (float) Math.cos(i * Math.PI / 4) * d, dy = (float) Math.sin(i * Math.PI / 4) * d;
+                for (Vertex v : atlasVertices) {
+                    glow.vertex(v.x * back + dx, v.y * back + dy, v.z * back).texture(v.u, v.w).color(r, g, b, alpha);
                 }
             }
         }

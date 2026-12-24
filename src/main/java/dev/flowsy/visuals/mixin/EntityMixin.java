@@ -19,7 +19,7 @@ public abstract class EntityMixin {
 
     @Inject(method = "getTeamColorValue", at = @At("RETURN"), cancellable = true)
     private void flowsy$glowColor(CallbackInfoReturnable<Integer> cir) {
-        if (flowsy$active()) cir.setReturnValue(Effects.rgb(Config.get().hitHue));
+        if (flowsy$active()) cir.setReturnValue(Effects.rgb(Effects.hueFor((Entity) (Object) this, Config.get().hitHue)));
     }
 
     private boolean flowsy$active() {

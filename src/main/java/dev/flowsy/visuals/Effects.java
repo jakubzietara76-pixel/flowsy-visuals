@@ -115,6 +115,12 @@ public final class Effects {
         WorldFx.kill(target);
     }
 
+    /** Kolor podświetlenia i kwadratu: znajomi mają własny. */
+    public static float hueFor(Entity entity, float normal) {
+        Config c = Config.get();
+        return entity instanceof PlayerEntity p && c.friends.contains(p.getGameProfile().getName()) ? c.friendHue : normal;
+    }
+
     /** Siła podświetlenia 0..1; wygasa płynnie po trafieniu. */
     public static float highlight(Entity entity) {
         Config c = Config.get();

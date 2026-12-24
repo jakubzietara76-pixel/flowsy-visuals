@@ -8,6 +8,7 @@ import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.item.HeldItemRenderer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemStack;
+import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.util.Arm;
 import net.minecraft.util.Hand;
 import org.spongepowered.asm.mixin.Mixin;
@@ -19,9 +20,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(HeldItemRenderer.class)
 public abstract class HeldItemRendererMixin {
     @ModifyVariable(method = "renderFirstPersonItem", at = @At("HEAD"), argsOnly = true)
-    private VertexConsumerProvider flowsy$glow(VertexConsumerProvider original) {
+    private VertexConsumerProvider flowsy$glow(VertexConsumerProvider original, AbstractClientPlayerEntity player,
+                                               float tickDelta, float pitch, Hand hand, float swingProgress,
+                                               ItemStack item) {
         Config c = Config.get();
-        return c.enabled && c.itemGlow ? new GlowProvider(original) : original;
+        if (!c.enabled || !c.itemGlow || item.isEmpty()) return original;
+        return new GlowProvider(original, c.itemOutlineOnly && item.isIn(ItemTags.SWORDS));
     }
 
     @Inject(method = "renderFirstPersonItem", at = @At("HEAD"))

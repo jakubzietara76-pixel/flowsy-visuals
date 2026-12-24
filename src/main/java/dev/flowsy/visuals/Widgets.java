@@ -40,6 +40,17 @@ public final class Widgets {
         private final Painter painter;
         public int x, y, w, h;
 
+        public float scale() {
+            Config c = Config.get();
+            return Math.max(0.4f, Math.min(3f, c.widgetScale * c.scales.getOrDefault(id, 1f)));
+        }
+
+        public void resize(double step) {
+            Config c = Config.get();
+            float next = c.scales.getOrDefault(id, 1f) + (float) step * 0.1f;
+            c.scales.put(id, Math.max(0.5f, Math.min(2.5f, next)));
+        }
+
         private Widget(String id, float x, float y, BooleanSupplier enabled, Painter painter) {
             this.id = id;
             this.defaultX = x;
@@ -79,13 +90,15 @@ public final class Widgets {
         for (Widget widget : ALL) {
             if (!widget.enabled()) continue;
             int[] size = widget.painter.paint(null, client);
-            widget.w = size[0];
-            widget.h = size[1];
+            float scale = widget.scale();
+            widget.w = Math.round(size[0] * scale);
+            widget.h = Math.round(size[1] * scale);
             float[] p = c.positions.get(widget.id);
             widget.x = Math.round((p == null ? widget.defaultX : p[0]) * Math.max(0, sw - widget.w));
             widget.y = Math.round((p == null ? widget.defaultY : p[1]) * Math.max(0, sh - widget.h));
             ctx.getMatrices().push();
             ctx.getMatrices().translate(widget.x, widget.y, 0);
+            ctx.getMatrices().scale(scale, scale, 1f);
             widget.painter.paint(ctx, client);
             ctx.getMatrices().pop();
         }

@@ -23,6 +23,15 @@ final class GlowLayer extends RenderPhase {
                     .writeMaskState(COLOR_MASK)
                     .build(false));
 
+    /** Zapisuje tylko głębię, żeby poświata została wyłącznie dookoła przedmiotu. */
+    static final RenderLayer MASK = RenderLayer.of("flowsy_mask", VertexFormats.POSITION_TEXTURE_COLOR,
+            VertexFormat.DrawMode.QUADS, 1536, false, false, RenderLayer.MultiPhaseParameters.builder()
+                    .program(new RenderPhase.ShaderProgram(KEY))
+                    .texture(new RenderPhase.Texture(Identifier.ofVanilla("textures/atlas/blocks.png"), TriState.FALSE, false))
+                    .cull(DISABLE_CULLING)
+                    .writeMaskState(DEPTH_MASK)
+                    .build(false));
+
     private GlowLayer() {
         super("flowsy_glow_dummy", () -> {
         }, () -> {
