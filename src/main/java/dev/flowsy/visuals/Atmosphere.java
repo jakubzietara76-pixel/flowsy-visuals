@@ -155,7 +155,7 @@ final class Atmosphere {
 
         RenderLayer moteLayer = MistLayers.MOTES;
         VertexConsumer motes = buffers.getBuffer(moteLayer);
-        int count = Math.round(170 * c.moteAmount);
+        int count = Math.round(220 * c.moteAmount);
         for (int i = 0; i < count; i++) {
             double x = wrap(hash(i, 5) * radius * 2 + Math.sin(t * 0.5 + i) * 0.8 - cam.x, radius);
             double z = wrap(hash(i, 6) * radius * 2 + Math.cos(t * 0.4 + i * 2) * 0.8 - cam.z, radius);
@@ -164,7 +164,7 @@ final class Atmosphere {
             if (distance < 1.2) continue;
             float fade = (float) (Math.sin(rise / 4.0 * Math.PI) * MathHelper.clamp((radius - distance) / 4.0, 0, 1));
             float twinkle = 0.6f + 0.4f * (float) Math.sin(t * 3 + i * 1.7);
-            float size = 0.05f + hash(i, 9) * 0.09f;
+            float size = 0.11f + hash(i, 9) * 0.17f;
             float u = (i % 4) / 4f;
             billboard(motes, mat, x, floor - cam.y + rise - 0.3, z, right, up, size, u, 0, u + 0.25f, 1,
                     Hud.argb(fade * twinkle, rgb));
