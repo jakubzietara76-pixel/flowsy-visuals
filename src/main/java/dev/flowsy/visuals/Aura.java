@@ -13,7 +13,7 @@ import org.joml.Vector3f;
 
 /** Świetliste komety krążące wokół postaci, z poświatą i płynnie zmieniającymi się kolorami. */
 final class Aura {
-    private static final int STEPS = 22;
+    private static final int STEPS = 26;
 
     static void render(MatrixStack m, VertexConsumerProvider.Immediate buffers, Camera camera, Entity target,
                        float delta, long now) {
@@ -40,14 +40,14 @@ final class Aura {
         for (int i = 0; i < count; i++) {
             Vec3d previous = null;
             for (int s = 0; s <= STEPS; s++) {
-                Vec3d p = point(feet, time - s * 0.085, i, count, radius, height);
+                Vec3d p = point(feet, time - s * 0.09, i, count, radius, height);
                 if (previous != null) {
                     float fade = 1f - s / (float) STEPS;
                     Vec3d side = p.subtract(previous).crossProduct(previous).normalize();
                     int rgb = colour(c, i, s);
-                    ribbon(out, mat, previous, p, side.multiply(0.14 * fade * c.auraSize), Hud.argb(fade * 0.30f, rgb));
-                    ribbon(out, mat, previous, p, side.multiply(0.05 * fade * c.auraSize), Hud.argb(fade * 0.85f, rgb));
-                    ribbon(out, mat, previous, p, side.multiply(0.016 * fade), Hud.argb(fade, 0xFFFFFF));
+                    ribbon(out, mat, previous, p, side.multiply(0.34 * fade * c.auraSize), Hud.argb(fade * 0.30f, rgb));
+                    ribbon(out, mat, previous, p, side.multiply(0.14 * fade * c.auraSize), Hud.argb(fade * 0.85f, rgb));
+                    ribbon(out, mat, previous, p, side.multiply(0.045 * fade), Hud.argb(fade, 0xFFFFFF));
                 }
                 previous = p;
             }
@@ -60,12 +60,12 @@ final class Aura {
         VertexConsumer glow = buffers.getBuffer(glowLayer);
         for (int i = 0; i < count; i++) {
             Vec3d head = point(feet, time, i, count, radius, height);
-            sprite(glow, mat, head, right, up, 0.42f * c.auraSize, 0, Hud.argb(0.8f, colour(c, i, 0)));
-            sprite(glow, mat, head, right, up, 0.2f * c.auraSize, 1, 0xFFFFFFFF);
+            sprite(glow, mat, head, right, up, 0.8f * c.auraSize, 0, Hud.argb(0.8f, colour(c, i, 0)));
+            sprite(glow, mat, head, right, up, 0.36f * c.auraSize, 1, 0xFFFFFFFF);
         }
         // miękki blask na środku postaci
-        float pulse = 0.22f + 0.07f * (float) Math.sin(time);
-        sprite(glow, mat, feet.add(0, height * 0.55, 0), right, up, (float) (height * 0.45), 0,
+        float pulse = 0.38f + 0.1f * (float) Math.sin(time);
+        sprite(glow, mat, feet.add(0, height * 0.55, 0), right, up, (float) (height * 0.6), 0,
                 Hud.argb(pulse, colour(c, 0, 8)));
         buffers.draw(glowLayer);
     }
