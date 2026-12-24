@@ -116,6 +116,21 @@ public final class Config {
     public java.util.Set<String> friends = new java.util.LinkedHashSet<>();
     public float friendHue = 0.38f;
 
+    // Nick, aura, dźwięki
+    public boolean nameProtect = false;
+    public String fakeName = "Flowsy";
+    public boolean aura = false;
+    public boolean auraTarget = true;
+    public boolean auraSelf = true;
+    public boolean auraRainbow = true;
+    public float auraHue = 0.8f;
+    public int auraCount = 3;
+    public float auraSpeed = 1.0f;
+    public float auraSize = 1.0f;
+    public int hitSoundType = 1;
+    public float hitSoundVolume = 0.8f;
+    public boolean muteVanillaHits = false;
+
     // Kosmetyki
     public boolean jumpCircles = true;
     public boolean jumpCirclesOthers = false;

@@ -3,6 +3,7 @@ package dev.flowsy.visuals.gui;
 import dev.flowsy.visuals.Config;
 import dev.flowsy.visuals.Configs;
 import dev.flowsy.visuals.Effects;
+import dev.flowsy.visuals.HitSounds;
 import dev.flowsy.visuals.Hud;
 import dev.flowsy.visuals.ItemAnim;
 import dev.flowsy.visuals.Packs;
@@ -39,6 +40,7 @@ public final class FlowsyScreen extends Screen {
     private Module hovered;
     private String search;
     private Slider dragging;
+    private Input typing;
     private float scale = 1, scroll, scrollShown, open, marker = -1, slide;
     private float left, top;
     private long lastFrame = System.currentTimeMillis();
@@ -112,6 +114,17 @@ public final class FlowsyScreen extends Screen {
         }
     }
 
+    private static final class Input extends Row {
+        final Supplier<String> get;
+        final Consumer<String> set;
+
+        Input(String label, Supplier<String> get, Consumer<String> set) {
+            super(label);
+            this.get = get;
+            this.set = set;
+        }
+    }
+
     private void toggle(String l, BooleanSupplier g, Consumer<Boolean> s) {
         rows.add(new Toggle(l, g, s));
     }
@@ -165,12 +178,29 @@ public final class FlowsyScreen extends Screen {
                     slider("Obrót (°/s)", -720f, 720f, () -> c.targetSpeed, v -> c.targetSpeed = v);
                     slider("Zasięg (bloki)", 3f, 32f, () -> c.targetRange, v -> c.targetRange = v);
                 });
+                module("Aura", "Komety i blask wokół postaci", () -> c.aura, v -> c.aura = v, () -> {
+                    toggle("Na celu", () -> c.auraTarget, v -> c.auraTarget = v);
+                    toggle("Na tobie (widok F5)", () -> c.auraSelf, v -> c.auraSelf = v);
+                    toggle("Zmienne kolory", () -> c.auraRainbow, v -> c.auraRainbow = v);
+                    hue("Kolor", () -> c.auraHue, v -> c.auraHue = v);
+                    slider("Liczba komet", 1f, 6f, () -> (float) c.auraCount, v -> c.auraCount = Math.round(v));
+                    slider("Prędkość", 0.2f, 3f, () -> c.auraSpeed, v -> c.auraSpeed = v);
+                    slider("Rozmiar", 0.5f, 2f, () -> c.auraSize, v -> c.auraSize = v);
+                });
                 module("Znacznik trafienia", "Krzyżyk przy celowniku", () -> c.hitMarker, v -> c.hitMarker = v, null);
                 module("Puls ciosu", "Błysk ekranu przy mocnym ciosie", () -> c.strongPulse, v -> c.strongPulse = v,
                         () -> slider("Intensywność", 0f, 2f, () -> c.hitIntensity, v -> c.hitIntensity = v));
                 module("Liczby obrażeń", "Pokazuje zadane obrażenia", () -> c.damageNumbers, v -> c.damageNumbers = v, null);
-                module("Dźwięk trafienia", "Klik po udanym ciosie", () -> c.hitSound, v -> c.hitSound = v, null);
-                module("Eliminacja", "Baner i gwiazdy po zabiciu", () -> c.killEffect, v -> c.killEffect = v, () -> {
+                module("Dźwięk trafienia", "Bubble, Pop, Smooth", () -> c.hitSound, v -> c.hitSound = v, () -> {
+                    cycle("Dźwięk", HitSounds.NAMES, () -> c.hitSoundType, v -> {
+                        c.hitSoundType = v;
+                        HitSounds.play(false); // podsłuch
+                    });
+                    slider("Głośność", 0.1f, 1f, () -> c.hitSoundVolume, v -> c.hitSoundVolume = v);
+                });
+                module("Wycisz oryginalne", "Bez dźwięków ciosu z gry", () -> c.muteVanillaHits,
+                        v -> c.muteVanillaHits = v, null);
+                module("Eliminacja", "Żniwiarz z nickiem ofiary", () -> c.killEffect, v -> c.killEffect = v, () -> {
                     toggle("Baner", () -> c.killBanner, v -> c.killBanner = v);
                     toggle("Dźwięk", () -> c.killSound, v -> c.killSound = v);
                 });
@@ -262,6 +292,8 @@ public final class FlowsyScreen extends Screen {
             }
             case 4 -> {
                 module("FLOWSY VISUALS", "Włącza i wyłącza cały mod", () -> c.enabled, v -> c.enabled = v, null);
+                module("Name Protect", "Ukrywa twój nick na ekranie", () -> c.nameProtect, v -> c.nameProtect = v,
+                        () -> rows.add(new Input("Wyświetlana nazwa", () -> c.fakeName, v -> c.fakeName = v)));
                 module("Tylko gracze", "Efekty bez mobów", () -> c.playersOnly, v -> c.playersOnly = v, null);
                 module("Animacje menu", "Płynne przejścia", () -> c.menuAnimations, v -> c.menuAnimations = v, null);
                 module("Rozmycie tła", "Rozmywa grę za menu", () -> c.menuBlur, v -> c.menuBlur = v, null);
@@ -328,6 +360,7 @@ public final class FlowsyScreen extends Screen {
         modules.clear();
         rows.clear();
         dragging = null;
+        typing = null;
         if (search == null || search.isEmpty()) {
             collect(tab);
         } else {
@@ -409,7 +442,7 @@ public final class FlowsyScreen extends Screen {
         // logo i nazwa
         ctx.drawTexture(RenderLayer::getGuiTextured, LOGO, 8, 9, 0, 0, 36, 36, 128, 128, 128, 128);
         Ui.draw(ctx, "Flowsy Visuals", 48, 17, 0xFFFFFFFF);
-        small(ctx, "Version: 1.3", 48, 30, 0xFF8B90A6);
+        small(ctx, "Version: 1.4", 48, 30, 0xFF8B90A6);
 
         small(ctx, "FEATURES", 14, 60, 0xFF666B82);
         small(ctx, "OTHER", 14, tabY(5) - 14, 0xFF666B82);
@@ -510,6 +543,12 @@ public final class FlowsyScreen extends Screen {
                     s.hue ? 0xFF000000 | Effects.rgb(s.get.get()) : 0xFFFFFFFF,
                     s.hue ? 0xFF000000 | Effects.rgb(s.get.get()) : 0xFFE3E6F5);
             Glass.rim(ctx, bx + f * bw - 6, y + 6.5f, 12, 12, 6, 0xFFFFFFFF, 0xC0FFFFFF);
+        } else if (row instanceof Input in) {
+            boolean active = typing == in;
+            Glass.fill(ctx, x + w - 176, y + 4, 170, 17, 7, active ? Hud.argb(0.45f, rgb) : 0xFF262A3A,
+                    active ? Hud.argb(0.3f, rgb) : 0xFF222534);
+            // podkreślnik jako kursor podczas pisania
+            Ui.draw(ctx, in.get.get() + (active ? "_" : ""), x + w - 168, y + 8, 0xFFFFFFFF);
         } else if (row instanceof Cycle cy) {
             String value = "‹  " + cy.values[Math.floorMod(cy.get.getAsInt(), cy.values.length)] + "  ›";
             int bw = Ui.width(value) + 16;
@@ -589,6 +628,7 @@ public final class FlowsyScreen extends Screen {
         }
         if (my <= HEAD || my >= H - 6 || mx <= SIDE) return false;
         double cy = my + scrollShown;
+        typing = null;
 
         if (opened == null) {
             for (int i = 0; i < modules.size(); i++) {
@@ -623,6 +663,8 @@ public final class FlowsyScreen extends Screen {
             } else if (row instanceof Slider s) {
                 dragging = s;
                 drag(mx);
+            } else if (row instanceof Input in) {
+                typing = in;
             } else if (row instanceof Cycle c) {
                 c.set.accept(Math.floorMod(c.get.getAsInt() + (button == 1 ? -1 : 1), c.values.length));
             }
@@ -657,6 +699,11 @@ public final class FlowsyScreen extends Screen {
 
     @Override
     public boolean charTyped(char chr, int modifiers) {
+        if (typing != null) {
+            String value = typing.get.get();
+            if (value.length() < 16 && chr >= ' ' && chr != 167) typing.set.accept(value + chr);
+            return true;
+        }
         if (search == null || search.length() >= 24) return false;
         search += chr;
         opened = null;
@@ -667,6 +714,12 @@ public final class FlowsyScreen extends Screen {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (typing != null) {
+            String value = typing.get.get();
+            if (keyCode == 259 && !value.isEmpty()) typing.set.accept(value.substring(0, value.length() - 1));
+            if (keyCode == 257 || keyCode == 256) typing = null; // Enter lub Esc kończy pisanie
+            return true;
+        }
         if (keyCode == 259 && search != null && !search.isEmpty()) { // Backspace
             search = search.substring(0, search.length() - 1);
             opened = null;

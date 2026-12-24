@@ -6,7 +6,6 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.Perspective;
 import net.minecraft.client.tutorial.TutorialStep;
 import net.minecraft.client.util.ScreenshotRecorder;
-import net.minecraft.entity.passive.PigEntity;
 import net.minecraft.resource.DataConfiguration;
 import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.world.Difficulty;
@@ -42,9 +41,17 @@ final class SmokeTest {
             screen.select(step / 5);
         }
         int end = FlowsyScreen.TABS.length * 5 + 10;
-        if (step == end && client.currentScreen instanceof FlowsyScreen screen) screen.select(0);
+        if (step == end && client.currentScreen instanceof FlowsyScreen screen) {
+            Config.get().fakeName = "Flowsy";
+            screen.select(4);
+            screen.openSettings("Name Protect");
+        }
         if (step == end + 20) shot(client, "menu");
-        if (step == end + 30) {
+        if (step >= end + 24 && step <= end + 28 && step % 2 == 0) {
+            Config.get().hitSoundType = 1 + (step - end - 24) / 2;
+            HitSounds.play(false);
+        }
+        if (step == end + 35) {
             client.options.getViewDistance().setValue(4);
             client.createIntegratedServerLoader().createAndStart("smoke",
                     new LevelInfo("smoke", GameMode.SURVIVAL, false, Difficulty.EASY, true,
@@ -59,50 +66,28 @@ final class SmokeTest {
         inWorld++;
         Config c = Config.get();
         if (inWorld == 60) {
-            c.itemGlow = true;
             client.setScreen(null);
+            c.nameProtect = c.aura = c.muteVanillaHits = true;
             run(server, "gamerule sendCommandFeedback false", "gamerule announceAdvancements false",
-                    "time set noon", "gamemode survival @a", "tp @a ~ 120 ~ 0 25",
+                    "time set 13000", "tp @a ~ 120 ~ 0 25",
                     "execute at @p run fill ~-8 119 ~-8 ~8 119 ~10 grass_block",
                     "execute at @p run fill ~-8 120 ~-8 ~8 128 ~10 air",
-                    "execute at @p run setblock ~1 120 ~2 gold_block",
-                    "execute at @p run summon pig ~-1 120 ~3 {NoAI:1b}",
-                    "item replace entity @a weapon.mainhand with diamond_sword",
-                    "item replace entity @a armor.head with diamond_helmet",
-                    "give @a golden_apple 8", "effect give @a speed 100 1");
+                    "execute at @p run summon pig ~ 120 ~4 {NoAI:1b}");
         }
         if (inWorld == 90) {
             client.options.tutorialStep = TutorialStep.NONE;
             client.getTutorialManager().setStep(TutorialStep.NONE);
+            client.options.setPerspective(Perspective.THIRD_PERSON_FRONT);
+            look(client, 0f, 8f);
         }
-        if (inWorld == 100) look(client, -31f, 22f);
-        if (inWorld == 170) shot(client, "hud");
-        if (inWorld == 180) look(client, 18f, 19f);
-        if (inWorld == 200) {
-            for (var e : client.world.getEntities()) {
-                if (e instanceof PigEntity pig) WorldFx.crit(pig);
-            }
-        }
-        if (inWorld == 205) shot(client, "fx");
-        if (inWorld == 215) {
-            c.storm = c.chinaHat = true;
-            client.options.setPerspective(Perspective.THIRD_PERSON_BACK);
-            run(server, "time set 13000");
-            look(client, 0f, -8f);
-        }
-        if (inWorld == 260) client.player.jump();
-        if (inWorld == 266) shot(client, "sky");
-        if (inWorld == 270) {
-            c.chinaHat = c.storm = false;
-            c.mistFx = c.lightning = c.itemOutlineOnly = c.itemGlow = true;
-            c.scales.put("bar", 1.3f);
+        if (inWorld == 170) shot(client, "aura");
+        if (inWorld == 180) {
             client.options.setPerspective(Perspective.FIRST_PERSON);
-            run(server, "time set 18000", "effect give @a night_vision 100 0 true");
-            look(client, 5f, 4f);
+            look(client, 0f, 22f);
         }
-        if (inWorld == 320) WorldFx.testLightning();
-        if (inWorld == 321) shot(client, "mist");
-        if (inWorld == 330) {
+        if (inWorld == 200) Hud.kill("Notch_PL");
+        if (inWorld == 216) shot(client, "kill");
+        if (inWorld == 250) {
             System.out.println("FLOWSY_SMOKE_OK");
             client.scheduleStop();
         }

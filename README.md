@@ -1,4 +1,4 @@
-# FLOWSY VISUALS 1.3.0
+# FLOWSY VISUALS 1.4.0
 
 Wizualny mod PvP dla Minecraft Java 1.21.4 (Fabric). Działa tylko po stronie klienta.
 
@@ -10,7 +10,7 @@ GitHub buduje moda i sprawdza, czy gra się z nim uruchamia i otwiera menu. Efek
    Sprawdź, czy wgrał się też ukryty folder `.github`. Jeśli nie: "Add file" -> "Create new file",
    nazwa `.github/workflows/build.yml`, i wklej zawartość tego pliku.
 3. Zakładka **Actions** -> workflow **build** -> po zielonym ptaszku pobierz artefakt `flowsy-visuals`.
-4. Właściwy mod to `flowsy-visuals-1.3.0.jar`.
+4. Właściwy mod to `flowsy-visuals-1.4.0.jar`.
 
 ## Budowanie na komputerze
 Potrzebne: JDK 21 i Gradle 8.12. W folderze projektu uruchom `gradle build`.

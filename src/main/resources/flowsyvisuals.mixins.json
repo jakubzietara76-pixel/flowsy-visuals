@@ -8,7 +8,9 @@
     "EntityMixin",
     "LivingEntityRendererMixin",
     "BackgroundRendererMixin",
-    "ClientWorldMixin"
+    "ClientWorldMixin",
+    "SoundSystemMixin",
+    "TextVisitFactoryMixin"
   ],
   "injectors": {
     "defaultRequire": 1

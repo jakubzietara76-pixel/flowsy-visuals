@@ -2,8 +2,10 @@ package dev.flowsy.visuals;
 
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.RenderTickCounter;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.RotationAxis;
 
 import java.util.ArrayDeque;
@@ -100,21 +102,38 @@ public final class Hud {
             m.pop();
         }
 
-        // baner eliminacji
-        p = progress(now, killAt, 1800);
-        if (p < 1f) {
-            float in = easeOut(Math.min(1f, p * 6));
-            float alpha = p < 0.75f ? 1f : (1f - p) * 4f;
-            int y = Math.round(h * 0.2f - (1 - in) * 20);
-            int half = Math.round(Math.max(70, Ui.width(victim) / 2 + 20) * in);
-            int accent = Effects.rgb(c.hitHue);
-            ctx.fill(cx - half, y, cx + half, y + 30, argb(alpha * 0.75f, 0x0D0F17));
-            ctx.fill(cx - half, y + 29, cx + half, y + 30, argb(alpha, accent));
-            if (alpha > 0.05f) {
-                Ui.centered(ctx, "ELIMINACJA", cx, y + 5, argb(alpha, accent));
-                Ui.centered(ctx, victim, cx, y + 17, argb(alpha, 0xFFFFFF));
-            }
+        // baner eliminacji: żniwiarz wyskakuje z tabliczką
+        p = progress(now, killAt, 2600);
+        if (p < 1f) reaper(ctx, w, h, p, now);
+    }
+
+    private static final Identifier REAPER = Identifier.of("flowsyvisuals", "reaper_sign.png");
+
+    private static void reaper(DrawContext ctx, int w, int h, float p, long now) {
+        Config c = Config.get();
+        int size = Math.min(128, h / 2);
+        float in = Math.min(1f, p / 0.18f);
+        float back = 1f + 2.7f * (in - 1) * (in - 1) * (in - 1) + 1.7f * (in - 1) * (in - 1); // lekkie przestrzelenie
+        float out = Math.max(0f, (p - 0.82f) / 0.18f);
+        float alpha = 1f - out * out;
+        int accent = Effects.rgb(c.hitHue);
+
+        MatrixStack m = ctx.getMatrices();
+        m.push();
+        m.translate(w / 2f, h * 0.08f + size / 2f + (1 - back) * -h * 0.45f - out * out * 60, 0);
+        m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees((float) Math.sin(now / 170.0) * 3.5f * (1 - out)));
+        float scale = size / 128f * (0.6f + 0.4f * back);
+        m.scale(scale, scale, 1f);
+        ctx.drawTexture(RenderLayer::getGuiTextured, REAPER, -64, -64, 0, 0, 128, 128, 256, 256, 256, 256,
+                argb(alpha, 0xFFFFFF));
+        if (alpha > 0.1f) {
+            Ui.centered(ctx, "ELIMINACJA", 0, 9, argb(alpha, accent));
+            float fit = Math.min(1.35f, 100f / Math.max(1, Ui.width(victim)));
+            m.translate(0, 26, 0);
+            m.scale(fit, fit, 1f);
+            Ui.centered(ctx, victim, 0, -4, argb(alpha, 0xFFFFFF));
         }
+        m.pop();
     }
 
     private static float progress(long now, long start, int duration) {

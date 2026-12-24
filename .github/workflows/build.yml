@@ -29,7 +29,7 @@ jobs:
             grep -E "Exception|Caused by|Mixin|/ERROR|/FATAL|flowsy" smoke.log | head -30 | cut -c1-300 | awk '{printf "%s%%0A", $0}' | sed 's/^/::error::/'
             exit 1
           }
-          grep -iE "flowsyvisuals.*(font|texture|missing)|Unable to load font" smoke.log | head -5 | sed 's/^/::warning::/' || true
+          grep -iE "flowsyvisuals.*(font|texture|missing)|Unable to load font|unknown soundEvent|File .*flowsyvisuals.* does not exist" smoke.log | head -5 | sed 's/^/::warning::/' || true
       - name: Screenshot menu
         if: always()
         run: |
@@ -37,34 +37,20 @@ jobs:
           command -v convert >/dev/null || sudo apt-get install -y -qq imagemagick
           convert run/screenshots/menu.png -resize 800x -define jpeg:extent=28kb shot.jpg
           base64 -w0 shot.jpg | fold -w 4000 | awk '{printf "::notice title=menu-%02d::%s\n", NR, $0}'
-      - name: Screenshot hud
+      - name: Screenshot aura
         if: always()
         run: |
-          [ -f run/screenshots/hud.png ] || exit 0
+          [ -f run/screenshots/aura.png ] || exit 0
           command -v convert >/dev/null || sudo apt-get install -y -qq imagemagick
-          convert run/screenshots/hud.png -resize 800x -define jpeg:extent=28kb shot.jpg
-          base64 -w0 shot.jpg | fold -w 4000 | awk '{printf "::notice title=hud-%02d::%s\n", NR, $0}'
-      - name: Screenshot fx
+          convert run/screenshots/aura.png -resize 800x -define jpeg:extent=28kb shot.jpg
+          base64 -w0 shot.jpg | fold -w 4000 | awk '{printf "::notice title=aura-%02d::%s\n", NR, $0}'
+      - name: Screenshot kill
         if: always()
         run: |
-          [ -f run/screenshots/fx.png ] || exit 0
+          [ -f run/screenshots/kill.png ] || exit 0
           command -v convert >/dev/null || sudo apt-get install -y -qq imagemagick
-          convert run/screenshots/fx.png -resize 800x -define jpeg:extent=28kb shot.jpg
-          base64 -w0 shot.jpg | fold -w 4000 | awk '{printf "::notice title=fx-%02d::%s\n", NR, $0}'
-      - name: Screenshot sky
-        if: always()
-        run: |
-          [ -f run/screenshots/sky.png ] || exit 0
-          command -v convert >/dev/null || sudo apt-get install -y -qq imagemagick
-          convert run/screenshots/sky.png -resize 800x -define jpeg:extent=28kb shot.jpg
-          base64 -w0 shot.jpg | fold -w 4000 | awk '{printf "::notice title=sky-%02d::%s\n", NR, $0}'
-      - name: Screenshot mist
-        if: always()
-        run: |
-          [ -f run/screenshots/mist.png ] || exit 0
-          command -v convert >/dev/null || sudo apt-get install -y -qq imagemagick
-          convert run/screenshots/mist.png -resize 800x -define jpeg:extent=28kb shot.jpg
-          base64 -w0 shot.jpg | fold -w 4000 | awk '{printf "::notice title=mist-%02d::%s\n", NR, $0}'
+          convert run/screenshots/kill.png -resize 800x -define jpeg:extent=28kb shot.jpg
+          base64 -w0 shot.jpg | fold -w 4000 | awk '{printf "::notice title=kill-%02d::%s\n", NR, $0}'
       - uses: actions/upload-artifact@v4
         with:
           name: flowsy-visuals

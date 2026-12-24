@@ -111,7 +111,7 @@ public final class WorldFx {
             }
         }
 
-        Entity found = c.enabled && c.target ? findTarget(client, c.targetRange) : null;
+        Entity found = c.enabled && (c.target || c.aura && c.auraTarget) ? findTarget(client, c.targetRange) : null;
         if (found != null) {
             aimed = found;
             aimedAt = System.currentTimeMillis();
@@ -178,6 +178,7 @@ public final class WorldFx {
 
         buffers.draw(RenderLayer.getDebugQuads());
         Atmosphere.render(m, buffers, context.camera(), delta, now);
+        Aura.render(m, buffers, context.camera(), aimed, delta, now);
     }
 
     private static void renderTarget(WorldRenderContext context, MatrixStack m, VertexConsumer out, Vec3d cam,

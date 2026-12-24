@@ -36,6 +36,7 @@ public final class Effects {
         if (!c.enabled || player.isSpectator() || !(target instanceof LivingEntity living) || !living.isAlive()) return;
         if (c.playersOnly && !(target instanceof PlayerEntity)) return;
 
+        HitSounds.attacked(target.getPos());
         float charge = player.getAttackCooldownProgress(0.5f);
         Tracked t = TARGETS.computeIfAbsent(target.getId(), id -> new Tracked());
         t.entity = living;
@@ -98,9 +99,7 @@ public final class Effects {
         if (c.hitMarker) Hud.hit(crit);
         if (c.strongPulse && strong) Hud.pulse(crit);
         if (c.itemKick) ItemAnim.kick(strong ? 1f : 0.45f);
-        if (c.hitSound) {
-            client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.ENTITY_ARROW_HIT_PLAYER, crit ? 1.6f : 1.1f));
-        }
+        if (c.hitSound) HitSounds.play(crit);
         if (crit && c.critEffects) {
             if (c.critText) Hud.crit();
             WorldFx.crit(target);
